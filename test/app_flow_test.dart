@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sakina_swipe/app/app_dependencies.dart';
+import 'package:sakina_swipe/app/sakina_app.dart';
+import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
+
+import 'support/test_dependencies.dart';
+
+void main() {
+  late AppDependencies dependencies;
+
+  /// Starts the app on a small phone, so layout overflows fail the test.
+  Future<void> launch(WidgetTester tester, {bool onboarded = true}) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    dependencies = await testDependencies();
+    if (onboarded) await dependencies.settings.completeOnboarding();
+    await tester.pumpWidget(SakinaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('onboarding leads through the paywall to the feed', (
+    tester,
+  ) async {
+    await launch(tester, onboarded: false);
+    expect(find.text('What brings you calm today?'), findsOneWidget);
+
+    for (final label in ['Continue', 'Continue', 'Get Started']) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Carry peace into every day'), findsOneWidget);
+
+    await tester.tap(find.text('Start 7-Day Free Trial'));
+    await tester.pumpAndSettle();
+    expect(find.text('Purchases are not available yet.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('For You'), findsOneWidget);
+    expect(dependencies.settings.settings.isOnboardingComplete, isTrue);
+  });
+
+  testWidgets('swiping, saving and opening the library', (tester) async {
+    await launch(tester);
+    final total = dependencies.catalog.cards.length;
+    expect(find.text('1 / $total'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+
+    await tester.flingFrom(const Offset(180, 530), const Offset(0, -400), 1500);
+    await tester.pumpAndSettle();
+    expect(find.text('2 / $total'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Saved & Adhkar'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 saved'), findsOneWidget);
+  });
+
+  testWidgets('a long card hands the swipe over to the deck', (tester) async {
+    await launch(tester);
+    await dependencies.settings.setTextScale(1.4);
+    await tester.pumpAndSettle();
+
+    // The opening cards are all taller than the screen at this text size.
+    for (var swipe = 0; swipe < 40; swipe++) {
+      if (find.textContaining(RegExp(r'^4 / ')).evaluate().isNotEmpty) break;
+      await tester.drag(
+        find.byType(PageView),
+        const Offset(0, -400),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.textContaining(RegExp(r'^4 / ')), findsOneWidget);
+  });
+
+  testWidgets('a routine records progress and advances', (tester) async {
+    await launch(tester);
+    await tester.tap(find.byTooltip('Saved & Adhkar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Morning Adhkar · ~'));
+    await tester.pumpAndSettle();
+
+    final first = dependencies.catalog.forRoutine(RoutineKind.morning).first;
+    await tester.tap(find.text('0/${first.repeatCount}'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(find.textContaining('1 of '), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^2 / ')), findsOneWidget);
+  });
+
+  testWidgets('share screen and settings fit a small phone', (tester) async {
+    await launch(tester);
+
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Emerald Night'));
+    await tester.tap(find.text('Copy Text'));
+    await tester.pumpAndSettle();
+    expect(find.text('Copied.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Clear downloaded audio'), 300);
+    await tester.tap(find.text('Clear downloaded audio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Downloaded audio cleared.'), findsOneWidget);
+  });
+}

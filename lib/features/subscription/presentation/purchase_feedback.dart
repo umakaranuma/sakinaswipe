@@ -1,0 +1,13 @@
+import 'package:sakina_swipe/features/subscription/domain/subscription_plan.dart';
+
+/// User-facing wording for the result of a purchase or restore.
+extension PurchaseFeedback on PurchaseOutcome {
+  /// `null` when there is nothing worth saying (the user backed out).
+  String? get message => switch (this) {
+    PurchaseOutcome.success => 'Welcome to Sakina Pro.',
+    PurchaseOutcome.cancelled => null,
+    PurchaseOutcome.nothingToRestore => 'No previous purchase found.',
+    PurchaseOutcome.unavailable => 'Purchases are not available yet.',
+    PurchaseOutcome.failed => 'Something went wrong. Please try again.',
+  };
+}

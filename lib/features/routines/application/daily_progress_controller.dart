@@ -1,0 +1,69 @@
+import 'package:flutter/foundation.dart';
+import 'package:sakina_swipe/features/content/domain/content_card.dart';
+import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
+import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
+import 'package:sakina_swipe/features/routines/data/daily_progress_repository.dart';
+import 'package:sakina_swipe/features/routines/domain/routine_summary.dart';
+
+/// Tracks today's recitation counts. Everything resets at midnight.
+class DailyProgressController extends ChangeNotifier {
+  DailyProgressController({
+    required this._repository,
+    required this._catalog,
+    this._clock = DateTime.now,
+  });
+
+  final DailyProgressRepository _repository;
+  final ContentCatalog _catalog;
+  final DateTime Function() _clock;
+
+  String? _day;
+  Map<String, int> _counts = {};
+
+  DateTime get now => _clock();
+
+  int countOf(ContentCard card, RoutineKind? routine) =>
+      _todayCounts[_key(card, routine)] ?? 0;
+
+  bool isComplete(ContentCard card, RoutineKind? routine) =>
+      countOf(card, routine) >= card.repeatCount;
+
+  RoutineSummary summaryOf(RoutineKind routine) {
+    final cards = _catalog.forRoutine(routine);
+    return RoutineSummary(
+      kind: routine,
+      cards: cards,
+      completedCount: cards.where((card) => isComplete(card, routine)).length,
+    );
+  }
+
+  /// Records one recitation. Returns `true` if this one completed the card.
+  Future<bool> increment(ContentCard card, RoutineKind? routine) async {
+    if (isComplete(card, routine)) return false;
+
+    final next = countOf(card, routine) + 1;
+    await _write(_key(card, routine), next);
+    return next == card.repeatCount;
+  }
+
+  Future<void> reset(ContentCard card, RoutineKind? routine) =>
+      _write(_key(card, routine), 0);
+
+  Map<String, int> get _todayCounts {
+    final today = _clock().toIso8601String().substring(0, 10);
+    if (today != _day) {
+      _day = today;
+      _counts = _repository.load(today);
+    }
+    return _counts;
+  }
+
+  Future<void> _write(String key, int count) {
+    _todayCounts[key] = count;
+    notifyListeners();
+    return _repository.save(_day!, _counts);
+  }
+
+  static String _key(ContentCard card, RoutineKind? routine) =>
+      '${routine?.name ?? 'anytime'}/${card.id}';
+}

@@ -1,0 +1,51 @@
+import 'package:flutter/painting.dart';
+import 'package:sakina_swipe/core/theme/app_colors.dart';
+
+/// Visual themes for remembrance cards, both on screen and in shared images.
+enum ReadingTheme {
+  parchment(
+    label: 'Parchment',
+    background: AppColors.surfaceCard,
+    text: AppColors.onSurface,
+    mutedText: AppColors.onSurfaceVariant,
+    accent: AppColors.secondary,
+    tagBackground: AppColors.primaryContainer,
+    border: AppColors.outlineVariant,
+  ),
+  emeraldNight(
+    label: 'Emerald Night',
+    background: AppColors.primary,
+    text: Color(0xFFF7F5EF),
+    mutedText: Color(0xFFBFD1C6),
+    accent: Color(0xFFD9B872),
+    tagBackground: Color(0xFF2A5743),
+    border: Color(0xFF2F5C48),
+  ),
+  warmSand(
+    label: 'Warm Sand',
+    background: AppColors.secondaryContainer,
+    text: Color(0xFF3B2F1B),
+    mutedText: Color(0xFF75654A),
+    accent: Color(0xFF9A7430),
+    tagBackground: Color(0xFFEDE0C6),
+    border: Color(0xFFE6D8BC),
+  );
+
+  const ReadingTheme({
+    required this.label,
+    required this.background,
+    required this.text,
+    required this.mutedText,
+    required this.accent,
+    required this.tagBackground,
+    required this.border,
+  });
+
+  final String label;
+  final Color background;
+  final Color text;
+  final Color mutedText;
+  final Color accent;
+  final Color tagBackground;
+  final Color border;
+}

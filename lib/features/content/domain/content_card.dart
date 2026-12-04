@@ -1,0 +1,112 @@
+import 'package:flutter/foundation.dart';
+import 'package:sakina_swipe/features/content/domain/mood.dart';
+import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
+
+enum ContentType {
+  dua('Dua'),
+  adhkar('Adhkar'),
+  hadith('Hadith');
+
+  const ContentType(this.label);
+
+  final String label;
+}
+
+/// One swipeable remembrance: a Dua, an Adhkar entry or a short Hadith.
+@immutable
+class ContentCard {
+  const ContentCard({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.arabic,
+    required this.translation,
+    required this.reference,
+    this.transliteration,
+    this.moods = const [],
+    this.routines = const {},
+    this.repeatCount = 1,
+    this.audioUrl,
+  });
+
+  /// Parses one entry of `cards.json`.
+  ///
+  /// Throws a [FormatException] naming the card and field when the entry does
+  /// not satisfy the schema, so bad content fails loudly in tests.
+  factory ContentCard.fromJson(Map<String, Object?> json) {
+    final id = json['id'];
+    if (id is! String || id.isEmpty) {
+      throw FormatException('Card is missing a string "id": $json');
+    }
+
+    Never invalid(String field) =>
+        throw FormatException('Card "$id" has an invalid "$field".');
+
+    String requireText(String field) {
+      final value = json[field];
+      return value is String && value.trim().isNotEmpty
+          ? value
+          : invalid(field);
+    }
+
+    T parseName<T extends Enum>(List<T> values, Object? name, String field) =>
+        values.asNameMap()[name] ?? invalid(field);
+
+    final moods = json['moods'] ?? const <Object?>[];
+    if (moods is! List<Object?>) invalid('moods');
+
+    // "routine" accepts a single name or a list; "anytime" means none.
+    final routine = json['routine'] ?? 'anytime';
+    final routineNames = routine is List<Object?> ? routine : [routine];
+
+    final repeatCount = json['repeat_count'] ?? 1;
+    if (repeatCount is! int || repeatCount < 1) invalid('repeat_count');
+
+    return ContentCard(
+      id: id,
+      type: parseName(ContentType.values, json['type'], 'type'),
+      title: requireText('title'),
+      arabic: requireText('arabic'),
+      translation: requireText('translation'),
+      reference: requireText('reference'),
+      transliteration: json['transliteration'] as String?,
+      moods: [for (final name in moods) parseName(Mood.values, name, 'moods')],
+      routines: {
+        for (final name in routineNames)
+          if (name != 'anytime') parseName(RoutineKind.values, name, 'routine'),
+      },
+      repeatCount: repeatCount,
+      audioUrl: json['audio_url'] as String?,
+    );
+  }
+
+  final String id;
+  final ContentType type;
+  final String title;
+  final String arabic;
+  final String? transliteration;
+  final String translation;
+  final String reference;
+  final List<Mood> moods;
+  final Set<RoutineKind> routines;
+  final int repeatCount;
+  final String? audioUrl;
+
+  /// Whether the card calls for more than one recitation.
+  bool get isRepeated => repeatCount > 1;
+
+  /// Short heading shown on the card, e.g. "Morning Adhkar · Anxiety".
+  String categoryLabel([RoutineKind? routine]) {
+    final lead = routine?.title ?? type.label;
+    return moods.isEmpty ? lead : '$lead · ${moods.first.label}';
+  }
+
+  /// Plain-text form used for copying and sharing.
+  String get shareText => '$arabic\n\n$translation\n\n— $reference';
+
+  @override
+  bool operator ==(Object other) => other is ContentCard && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}

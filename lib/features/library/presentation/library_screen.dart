@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:sakina_swipe/core/theme/app_spacing.dart';
+import 'package:sakina_swipe/core/widgets/app_buttons.dart';
+import 'package:sakina_swipe/core/widgets/segmented_tabs.dart';
+import 'package:sakina_swipe/features/library/presentation/widgets/daily_routines_tab.dart';
+import 'package:sakina_swipe/features/library/presentation/widgets/saved_cards_tab.dart';
+
+/// "Saved & Adhkar": bookmarks and the daily routines.
+class LibraryScreen extends StatelessWidget {
+  const LibraryScreen({super.key});
+
+  static Route<void> route() =>
+      MaterialPageRoute(builder: (_) => const LibraryScreen());
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: Center(
+            child: CircleIconButton(
+              icon: Icons.arrow_back,
+              tooltip: 'Back',
+              size: 40,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          title: const Text('Saved & Adhkar'),
+        ),
+        body: const SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: AppSpacing.screen,
+                child: SegmentedTabs(labels: ['Saved Cards', 'Daily Routines']),
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [SavedCardsTab(), DailyRoutinesTab()],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
