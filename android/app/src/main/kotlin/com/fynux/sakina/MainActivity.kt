@@ -1,4 +1,4 @@
-package com.example.sakina_swipe
+package com.fynux.sakina
 
 import io.flutter.embedding.android.FlutterActivity
 

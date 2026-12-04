@@ -1,4 +1,4 @@
-# sakina_swipe
+# Sakina Swipe
 
 A new Flutter project.
 
