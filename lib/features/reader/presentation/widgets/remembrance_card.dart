@@ -145,7 +145,7 @@ class RemembranceCard extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                   child: RemembranceText(
-                    card: card,
+                    text: card,
                     settings: settings,
                     theme: _theme,
                     translationAlign: TextAlign.center,

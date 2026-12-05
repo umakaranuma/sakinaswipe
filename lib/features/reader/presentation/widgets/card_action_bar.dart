@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sakina_swipe/core/theme/app_colors.dart';
 import 'package:sakina_swipe/core/theme/app_shadows.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
-import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/features/audio/presentation/listen_button.dart';
 import 'package:sakina_swipe/features/bookmarks/presentation/bookmark_button.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
-import 'package:sakina_swipe/features/share/data/share_gateway.dart';
+import 'package:sakina_swipe/features/content/domain/passage.dart';
+import 'package:sakina_swipe/features/routines/application/daily_progress_controller.dart';
+import 'package:sakina_swipe/features/routines/domain/active_routine.dart';
+import 'package:sakina_swipe/features/share/presentation/passage_actions.dart';
 import 'package:sakina_swipe/features/share/presentation/share_screen.dart';
 
 /// Floating controls for the card currently on screen.
@@ -57,8 +61,7 @@ class CardActionBar extends StatelessWidget {
               CircleIconButton(
                 icon: Icons.ios_share,
                 tooltip: 'Share',
-                onPressed: () =>
-                    Navigator.of(context).push(ShareScreen.route(card)),
+                onPressed: () => _share(context),
               ),
             ],
           ),
@@ -67,9 +70,16 @@ class CardActionBar extends StatelessWidget {
     );
   }
 
-  Future<void> _copy(BuildContext context) async {
-    await context.read<ShareGateway>().copyText(card.shareText);
-    if (!context.mounted) return;
-    showMessage(context, 'Copied.');
+  /// The card as it is headed in the feed right now.
+  Passage _passage(BuildContext context) {
+    final now = context.read<DailyProgressController>().now;
+    return card.toPassage(heading: activeRoutineFor(card, now)?.title);
   }
+
+  void _share(BuildContext context) => unawaited(
+    Navigator.of(context).push(ShareScreen.route(_passage(context))),
+  );
+
+  Future<void> _copy(BuildContext context) =>
+      copyPassage(context, _passage(context));
 }

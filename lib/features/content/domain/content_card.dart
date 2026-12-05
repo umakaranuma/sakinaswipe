@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:sakina_swipe/features/content/domain/layered_text.dart';
 import 'package:sakina_swipe/features/content/domain/mood.dart';
+import 'package:sakina_swipe/features/content/domain/passage.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
 
 enum ContentType {
@@ -14,7 +16,7 @@ enum ContentType {
 
 /// One swipeable remembrance: a Dua, an Adhkar entry or a short Hadith.
 @immutable
-class ContentCard {
+class ContentCard implements LayeredText {
   const ContentCard({
     required this.id,
     required this.type,
@@ -88,9 +90,16 @@ class ContentCard {
   final String id;
   final ContentType type;
   final String title;
+
+  @override
   final String arabic;
+
+  @override
   final String? transliteration;
+
+  @override
   final String translation;
+
   final String reference;
   final List<Mood> moods;
   final Set<RoutineKind> routines;
@@ -114,8 +123,15 @@ class ContentCard {
     return moods.isEmpty ? lead : '$lead · ${moods.first.label}';
   }
 
-  /// Plain-text form used for copying and sharing.
-  String get shareText => '$arabic\n\n$translation\n\n— $reference';
+  /// The card as something to copy or share, labelled [heading].
+  Passage toPassage({String? heading}) => Passage(
+    id: id,
+    heading: heading ?? type.label,
+    arabic: arabic,
+    transliteration: transliteration,
+    translation: translation,
+    reference: reference,
+  );
 
   @override
   bool operator ==(Object other) => other is ContentCard && other.id == id;

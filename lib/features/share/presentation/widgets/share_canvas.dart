@@ -4,7 +4,7 @@ import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/theme/reading_theme.dart';
 import 'package:sakina_swipe/core/widgets/brand_mark.dart';
-import 'package:sakina_swipe/features/content/domain/content_card.dart';
+import 'package:sakina_swipe/features/content/domain/passage.dart';
 import 'package:sakina_swipe/features/reader/presentation/widgets/remembrance_text.dart';
 import 'package:sakina_swipe/features/settings/domain/app_settings.dart';
 
@@ -12,8 +12,7 @@ import 'package:sakina_swipe/features/settings/domain/app_settings.dart';
 /// same on every device, and grows in height for longer texts.
 class ShareCanvas extends StatelessWidget {
   const ShareCanvas({
-    required this.card,
-    required this.heading,
+    required this.passage,
     required this.settings,
     required this.theme,
     super.key,
@@ -22,10 +21,7 @@ class ShareCanvas extends StatelessWidget {
   static const width = 360.0;
   static const minHeight = 450.0;
 
-  final ContentCard card;
-
-  /// Small label above the text, e.g. "Evening Adhkar".
-  final String heading;
+  final Passage passage;
   final AppSettings settings;
   final ReadingTheme theme;
 
@@ -70,14 +66,20 @@ class ShareCanvas extends StatelessWidget {
             spacing: AppSpacing.xs,
             children: [
               Container(width: 20, height: 2, color: theme.accent),
-              Text(heading, style: mutedStyle),
+              Flexible(
+                child: Text(
+                  passage.heading,
+                  textAlign: TextAlign.center,
+                  style: mutedStyle,
+                ),
+              ),
               Container(width: 20, height: 2, color: theme.accent),
             ],
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
             child: RemembranceText(
-              card: card,
+              text: passage,
               // The user's font size is for reading, not for the artwork.
               settings: settings.copyWith(textScale: 1),
               theme: theme,
@@ -89,7 +91,7 @@ class ShareCanvas extends StatelessWidget {
             spacing: AppSpacing.sm,
             children: [
               Text(
-                card.reference,
+                passage.reference,
                 textAlign: TextAlign.center,
                 style: mutedStyle,
               ),

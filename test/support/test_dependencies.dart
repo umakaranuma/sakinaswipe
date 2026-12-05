@@ -9,8 +9,16 @@ import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller
 import 'package:sakina_swipe/features/bookmarks/data/bookmark_repository.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
+import 'package:sakina_swipe/features/duas/data/dua_book_parser.dart';
+import 'package:sakina_swipe/features/duas/data/dua_book_repository.dart';
+import 'package:sakina_swipe/features/duas/domain/dua_book.dart';
 import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
 import 'package:sakina_swipe/features/prayers/data/prayer_repository.dart';
+import 'package:sakina_swipe/features/quran/application/reading_position_controller.dart';
+import 'package:sakina_swipe/features/quran/data/quran_parser.dart';
+import 'package:sakina_swipe/features/quran/data/quran_repository.dart';
+import 'package:sakina_swipe/features/quran/data/reading_position_repository.dart';
+import 'package:sakina_swipe/features/quran/domain/quran.dart';
 import 'package:sakina_swipe/features/reminders/application/reminders_controller.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_repository.dart';
 import 'package:sakina_swipe/features/routines/application/daily_progress_controller.dart';
@@ -30,6 +38,22 @@ ContentCatalog loadBundledCatalog() {
       ContentCard.fromJson(entry! as Map<String, Object?>),
   ]);
 }
+
+String _read(String path) => File(path).readAsStringSync();
+
+/// The Quran that ships with the app, parsed once for all tests.
+Quran loadBundledQuran() => _quran;
+
+final _quran = parseQuran(
+  metadata: _read(AssetQuranRepository.metadataPath),
+  arabic: _read(AssetQuranRepository.arabicPath),
+  translation: _read(AssetQuranRepository.translationPath),
+);
+
+/// The dua book that ships with the app, parsed once for all tests.
+DuaBook loadBundledDuaBook() => _duaBook;
+
+final _duaBook = parseDuaBook(_read(AssetDuaBookRepository.assetPath));
 
 Future<SharedPreferences> emptyPreferences() {
   SharedPreferences.setMockInitialValues({});
@@ -64,6 +88,12 @@ Future<AppDependencies> testDependencies() async {
       source: source,
       playback: recitation,
     ),
+    quran: FakeQuranRepository(loadBundledQuran()),
+    duaBook: FakeDuaBookRepository(loadBundledDuaBook()),
+    readingPosition: ReadingPositionController(
+      ReadingPositionRepository(preferences),
+    ),
+    linkOpener: FakeLinkOpener(),
     prayers: PrayersController(
       repository: PrayerRepository(preferences),
       scheduler: FakeReminderScheduler(),

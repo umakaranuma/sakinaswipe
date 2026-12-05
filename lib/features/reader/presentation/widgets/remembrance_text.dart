@@ -2,33 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/theme/reading_theme.dart';
-import 'package:sakina_swipe/features/content/domain/content_card.dart';
+import 'package:sakina_swipe/features/content/domain/layered_text.dart';
 import 'package:sakina_swipe/features/settings/domain/app_settings.dart';
 
-/// The text layers of a card (Arabic, transliteration, translation), laid out
+/// The layers of a text (Arabic, transliteration, translation), laid out
 /// according to the user's reading preferences.
 class RemembranceText extends StatelessWidget {
   const RemembranceText({
-    required this.card,
+    required this.text,
     required this.settings,
     required this.theme,
     this.showTransliteration = true,
+    this.arabicAlign = TextAlign.center,
     this.translationAlign = TextAlign.start,
     super.key,
   });
 
-  final ContentCard card;
+  final LayeredText text;
   final AppSettings settings;
   final ReadingTheme theme;
 
   /// Allows a surface to omit transliteration regardless of preferences.
   final bool showTransliteration;
+  final TextAlign arabicAlign;
   final TextAlign translationAlign;
 
   @override
   Widget build(BuildContext context) {
     final scale = settings.textScale;
-    final transliteration = card.transliteration;
+    final transliteration = text.transliteration;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -36,9 +38,9 @@ class RemembranceText extends StatelessWidget {
       children: [
         if (settings.showArabic)
           Text(
-            card.arabic,
+            text.arabic,
             textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
+            textAlign: arabicAlign,
             style: AppTypography.arabicDisplay.copyWith(
               fontSize: AppTypography.arabicDisplay.fontSize! * scale,
               color: theme.text,
@@ -59,7 +61,7 @@ class RemembranceText extends StatelessWidget {
           ),
         if (settings.showTranslation)
           Text(
-            card.translation,
+            text.translation,
             textAlign: translationAlign,
             style: AppTypography.bodyMd.copyWith(
               fontSize: 16 * scale,

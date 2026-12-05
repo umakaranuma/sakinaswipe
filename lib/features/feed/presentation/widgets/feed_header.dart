@@ -7,6 +7,7 @@ import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/brand_mark.dart';
+import 'package:sakina_swipe/features/library/presentation/books_screen.dart';
 import 'package:sakina_swipe/features/library/presentation/library_screen.dart';
 import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
 import 'package:sakina_swipe/features/settings/presentation/settings_screen.dart';
@@ -55,6 +56,12 @@ class _FeedHeaderState extends State<FeedHeader> {
             background: AppColors.primary,
           ),
           Expanded(child: _greeting),
+          CircleIconButton(
+            icon: Icons.menu_book_outlined,
+            tooltip: 'Quran & Duas',
+            size: 40,
+            onPressed: () => _open(BooksScreen.route()),
+          ),
           CircleIconButton(
             icon: Icons.collections_bookmark_outlined,
             tooltip: 'Saved & Adhkar',

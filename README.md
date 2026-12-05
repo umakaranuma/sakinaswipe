@@ -1,6 +1,7 @@
 # Sakina Swipe
 
-A calm, vertical-swipe feed for daily Duas, Adhkar and short Hadith.
+A calm, vertical-swipe feed for daily Duas, Adhkar and short Hadith, with the
+full Quran and Hisn al-Muslim to read from beginning to end.
 App id: `com.fynux.sakina`.
 
 ## Run
@@ -62,6 +63,24 @@ python tool/fetch_recitations.py path/to/folder
 python tool/r2_audio.py upload path/to/folder
 ```
 
+## Quran and dua book
+
+The book button on the home screen opens both. They ship inside the app (about
+2.5 MB of text), work offline, and are read only when first opened.
+
+| Content | Holds | Source and licence |
+| --- | --- | --- |
+| [Quran](assets/quran/README.md) | 114 surahs, 6,236 verses, 30 juz | Arabic: Tanzil Project, CC BY 3.0. English: Pickthall, public domain |
+| [Hisn al-Muslim](assets/duas/README.md) | 132 chapters, 267 items | OpenDua dataset, CC BY 4.0 |
+
+* The Arabic Quran file must stay byte for byte as Tanzil publishes it.
+  `.gitattributes` stops Git from changing its line endings.
+* The licences require the credits under *Settings > Sources & credits*, in the
+  licence page and on shared passages. Keep them.
+* Rebuild the files with `python -I tool/build_library.py <sources folder>`; the
+  script lists the download addresses.
+* The dua book has no audio in the app yet.
+
 ## Sharing and downloads
 
 The share screen renders a card as a 1080 px wide PNG with the app's watermark.
@@ -85,12 +104,15 @@ lib/
   core/       config, theme tokens, shared widgets
   features/
     content/        card model and the bundled library
+    quran/          surah list, verse reader and reading position
+    duas/           Hisn al-Muslim chapters and items
+    credits/        sources, licences and their links
     feed/           home screen and its filters
     reader/         swipe deck, card, counter, action bar
     audio/          recitation playback, caching and the downloads list
     bookmarks/      saved cards
     routines/       daily Adhkar sets and progress
-    library/        "Saved & Adhkar" screen
+    library/        "Saved & Adhkar" and "Quran & Duas" screens
     prayers/        the user's prayer times, reminders and daily ticks
     share/          share image rendering and export
     reminders/      local daily notifications (shared by prayers)
@@ -132,6 +154,9 @@ development starter set and need scholarly review before release.
   excerpts first (Al-Ikhlas, Al-Falaq, An-Nas, the travel dua).
 - Sixteen cards (seven Hadith, three Quran duas, six after-prayer Adhkar) have
   no recording yet.
+- Have someone qualified spot-check the Quran and the dua book on a device. The
+  dua translations contain some transcription slips in the source (the notes
+  especially); report them to OpenDua rather than editing them silently.
 - Prayer times are typed in by the user; nothing calculates them.
 - Reminders use inexact alarms, so Android may deliver them a few minutes late.
 - Content and feature ideas: [docs/ROADMAP.md](docs/ROADMAP.md).

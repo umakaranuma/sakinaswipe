@@ -4,6 +4,11 @@ import 'dart:ui';
 
 import 'package:sakina_swipe/features/audio/data/recitation_cache.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_player.dart';
+import 'package:sakina_swipe/features/credits/data/link_opener.dart';
+import 'package:sakina_swipe/features/duas/data/dua_book_repository.dart';
+import 'package:sakina_swipe/features/duas/domain/dua_book.dart';
+import 'package:sakina_swipe/features/quran/data/quran_repository.dart';
+import 'package:sakina_swipe/features/quran/domain/quran.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_scheduler.dart';
 import 'package:sakina_swipe/features/reminders/domain/daily_notification.dart';
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
@@ -129,4 +134,32 @@ class FakeShareGateway implements ShareGateway {
 
   @override
   Future<void> copyText(String text) async => copied.add(text);
+}
+
+class FakeQuranRepository implements QuranRepository {
+  FakeQuranRepository(this.quran);
+
+  final Quran quran;
+
+  @override
+  Future<Quran> load() => Future.value(quran);
+}
+
+class FakeDuaBookRepository implements DuaBookRepository {
+  FakeDuaBookRepository(this.book);
+
+  final DuaBook book;
+
+  @override
+  Future<DuaBook> load() => Future.value(book);
+}
+
+class FakeLinkOpener implements LinkOpener {
+  final opened = <String>[];
+
+  @override
+  Future<bool> open(String url) async {
+    opened.add(url);
+    return true;
+  }
 }

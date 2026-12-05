@@ -9,6 +9,8 @@ qualified person before it ships.
 | Area     | Today                                                             |
 | -------- | ----------------------------------------------------------------- |
 | Cards    | 38: Duas, Adhkar and short Hadith (22 with audio)                 |
+| Quran    | All 114 surahs, Arabic with Pickthall's English, by surah or juz  |
+| Dua book | Hisn al-Muslim: 132 chapters, 267 items, searchable by topic      |
 | Routines | Morning, Evening, Before Sleep, After Prayer                      |
 | Prayers  | Five obligatory, plus Tahajjud, Duha, Witr and up to 10 of your own |
 | Focus    | Anxiety, Morning/Evening, Hadith, Gratitude/Forgiveness, Sleep    |
@@ -33,18 +35,20 @@ Adding a focus means adding a `Mood`, tagging cards with it, and adding a
 
 ## Book sections ("Library")
 
-A browsable library next to the swipe feed.
+The Quran and Hisn al-Muslim are in. Candidates for later:
 
 | Book / section       | Suggested chapters                                      |
 | -------------------- | ------------------------------------------------------- |
-| Quran                | Juz Amma first; Al-Mulk, Al-Kahf (Friday), Ya-Sin; Quranic duas; later all 114 surahs |
 | Hadith collections   | An-Nawawi's Forty; then selections from Riyad as-Salihin, Al-Adab al-Mufrad |
-| Fortress (Hisn) style duas | Waking, home, wudu, mosque, prayer, food, travel, sickness, funeral |
 | 99 Names of Allah    | Name, meaning, short reflection                          |
 | Pillars              | Five pillars of Islam, six articles of faith             |
 | Learning to pray     | Wudu, prayer steps, what is recited                      |
 | Seerah               | Short daily episodes from the Prophet's life             |
 | Manners (Adab)       | Parents, neighbours, speech, trade                       |
+
+Next for the books that are in: verse bookmarks, Quran recitation, audio for the
+dua book (OpenDua publishes it under CC BY 4.0), word search in the translation,
+a page (mushaf) view and translations in more languages.
 
 Two things to settle first:
 
@@ -53,9 +57,6 @@ Two things to settle first:
 - **Differences between schools.** Rules of purification, prayer and fasting
   differ between madhhabs. Either let the user choose one and have content
   reviewed for each, or keep to texts and avoid rulings.
-
-A full Quran needs its own data model (surah, ayah, page, juz) and on-demand
-download. It should be a separate feature, not more entries in `cards.json`.
 
 ## Feature ideas
 

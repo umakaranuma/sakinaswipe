@@ -10,9 +10,7 @@ import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/reading_theme.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
-import 'package:sakina_swipe/features/content/domain/content_card.dart';
-import 'package:sakina_swipe/features/routines/application/daily_progress_controller.dart';
-import 'package:sakina_swipe/features/routines/domain/active_routine.dart';
+import 'package:sakina_swipe/features/content/domain/passage.dart';
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
 import 'package:sakina_swipe/features/settings/presentation/widgets/reading_theme_picker.dart';
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
@@ -21,16 +19,16 @@ import 'package:sakina_swipe/features/share/presentation/widgets/share_target_bu
 
 enum _Export { shareImage, download, shareText, copyText }
 
-/// Renders a card as a watermarked image, to share or keep.
+/// Renders a passage as a watermarked image, to share or keep.
 class ShareScreen extends StatefulWidget {
-  const ShareScreen({required this.card, super.key});
+  const ShareScreen({required this.passage, super.key});
 
-  static Route<void> route(ContentCard card) => MaterialPageRoute(
+  static Route<void> route(Passage passage) => MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => ShareScreen(card: card),
+    builder: (_) => ShareScreen(passage: passage),
   );
 
-  final ContentCard card;
+  final Passage passage;
 
   @override
   State<ShareScreen> createState() => _ShareScreenState();
@@ -46,14 +44,6 @@ class _ShareScreenState extends State<ShareScreen> {
       .settings
       .readingTheme;
 
-  /// Matches the heading the card carries in the feed right now.
-  late final String _heading =
-      activeRoutineFor(
-        widget.card,
-        context.read<DailyProgressController>().now,
-      )?.title ??
-      widget.card.type.label;
-
   /// The export in progress, if any.
   _Export? _running;
 
@@ -61,7 +51,7 @@ class _ShareScreenState extends State<ShareScreen> {
 
   /// A new name for every export, so downloads never overwrite each other.
   String get _fileName =>
-      'sakina_${widget.card.id}_${DateTime.now().millisecondsSinceEpoch}';
+      'sakina_${widget.passage.id}_${DateTime.now().millisecondsSinceEpoch}';
 
   Rect get _origin {
     final box = context.findRenderObject()! as RenderBox;
@@ -102,13 +92,13 @@ class _ShareScreenState extends State<ShareScreen> {
 
   Future<void> _shareText() => _guard(_Export.shareText, () async {
     await _gateway.shareText(
-      '${widget.card.shareText}\n\nShared from ${AppConfig.appName}',
+      '${widget.passage.shareText}\n\nShared from ${AppConfig.appName}',
       origin: _origin,
     );
   });
 
   Future<void> _copyText() => _guard(_Export.copyText, () async {
-    await _gateway.copyText(widget.card.shareText);
+    await _gateway.copyText(widget.passage.shareText);
     if (!mounted) return;
     showMessage(context, 'Copied.');
   });
@@ -120,7 +110,7 @@ class _ShareScreenState extends State<ShareScreen> {
     try {
       await action();
     } on Exception catch (error) {
-      debugPrint('Export of ${widget.card.id} failed: $error');
+      debugPrint('Export of ${widget.passage.id} failed: $error');
       if (mounted) showMessage(context, 'That did not work. Please try again.');
     } finally {
       if (mounted) setState(() => _running = null);
@@ -184,8 +174,7 @@ class _ShareScreenState extends State<ShareScreen> {
             child: RepaintBoundary(
               key: _canvasKey,
               child: ShareCanvas(
-                card: widget.card,
-                heading: _heading,
+                passage: widget.passage,
                 settings: settings,
                 theme: _theme,
               ),

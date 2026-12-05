@@ -19,6 +19,9 @@ class SakinaApp extends StatelessWidget {
         Provider.value(value: dependencies.catalog),
         Provider.value(value: dependencies.shareGateway),
         Provider.value(value: dependencies.subscriptions),
+        Provider.value(value: dependencies.quran),
+        Provider.value(value: dependencies.duaBook),
+        Provider.value(value: dependencies.linkOpener),
         ChangeNotifierProvider.value(value: dependencies.settings),
         ChangeNotifierProvider.value(value: dependencies.bookmarks),
         ChangeNotifierProvider.value(value: dependencies.dailyProgress),
@@ -26,6 +29,7 @@ class SakinaApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.reminders),
         ChangeNotifierProvider.value(value: dependencies.downloads),
         ChangeNotifierProvider.value(value: dependencies.prayers),
+        ChangeNotifierProvider.value(value: dependencies.readingPosition),
       ],
       child: MaterialApp(
         title: AppConfig.appName,

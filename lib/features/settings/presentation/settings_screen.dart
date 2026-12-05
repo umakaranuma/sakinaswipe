@@ -7,6 +7,7 @@ import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/core/widgets/surface_card.dart';
 import 'package:sakina_swipe/features/audio/domain/recitation_credit.dart';
 import 'package:sakina_swipe/features/audio/presentation/downloads_screen.dart';
+import 'package:sakina_swipe/features/credits/presentation/sources_screen.dart';
 import 'package:sakina_swipe/features/prayers/presentation/manage_prayers_screen.dart';
 import 'package:sakina_swipe/features/reminders/domain/reminder.dart';
 import 'package:sakina_swipe/features/reminders/presentation/reminder_tile.dart';
@@ -72,6 +73,11 @@ class SettingsScreen extends StatelessWidget {
                 title: 'Downloaded audio',
                 onTap: () =>
                     Navigator.of(context).push(DownloadsScreen.route()),
+              ),
+              _row(
+                icon: Icons.menu_book_outlined,
+                title: 'Sources & credits',
+                onTap: () => Navigator.of(context).push(SourcesScreen.route()),
               ),
               _row(
                 icon: Icons.info_outline,

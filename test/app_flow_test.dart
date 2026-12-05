@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_swipe/app/app_dependencies.dart';
 import 'package:sakina_swipe/app/sakina_app.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
+import 'package:sakina_swipe/features/duas/presentation/chapter_screen.dart';
+import 'package:sakina_swipe/features/duas/presentation/widgets/dua_entry_panel.dart';
+import 'package:sakina_swipe/features/quran/domain/verse.dart';
 import 'package:sakina_swipe/features/reader/presentation/card_detail_screen.dart';
 
 import 'support/fakes.dart';
@@ -262,4 +265,151 @@ void main() {
 
     expect(progress.summaryOf(RoutineKind.afterPrayer).completedCount, 0);
   });
+
+  Future<void> openBooks(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Quran & Duas'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a surah can be found, read, shared and returned to', (
+    tester,
+  ) async {
+    await launch(tester);
+    await openBooks(tester);
+    expect(find.text('Al-Faatiha'), findsOneWidget);
+    expect(find.text('Continue reading'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'ikhlas');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Al-Ikhlaas'));
+    await tester.pumpAndSettle();
+    expect(find.text('112:1'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Share').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Copy Text'));
+    await tester.pumpAndSettle();
+    final gateway = dependencies.shareGateway as FakeShareGateway;
+    expect(gateway.copied.single, contains('Quran 112:1 · Tanzil.net'));
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Ikhlaas 112:1'), findsOneWidget);
+  });
+
+  testWidgets('a long surah opens at any verse and remembers it', (
+    tester,
+  ) async {
+    await launch(tester);
+    await openBooks(tester);
+    await tester.enterText(find.byType(TextField), '2:255');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go to verse 2:255'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2:255'), findsOneWidget);
+    expect(dependencies.readingPosition.lastRead, const VerseRef(2, 255));
+
+    await tester.tap(find.byTooltip('Go to verse'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '100');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2:100'), findsOneWidget);
+    expect(dependencies.readingPosition.lastRead, const VerseRef(2, 100));
+  });
+
+  testWidgets('juz and reading settings are at hand', (tester) async {
+    await launch(tester);
+    await openBooks(tester);
+    await tester.tap(find.text('Juz'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Juz 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('2:142'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Reading settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('English translation'), findsOneWidget);
+  });
+
+  testWidgets('the dua book can be searched and a dua copied', (tester) async {
+    await launch(tester);
+    await openBooks(tester);
+    await tester.tap(find.text('All Duas'));
+    await tester.pumpAndSettle();
+
+    final chapter = loadBundledDuaBook().chapter(96);
+    await tester.enterText(find.byType(TextField), '${chapter.number}');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(chapter.title));
+    await tester.pumpAndSettle();
+    expect(find.text('Chapter ${chapter.number}'), findsOneWidget);
+
+    final copy = find.byTooltip('Copy').first;
+    await tester.ensureVisible(copy);
+    await tester.pumpAndSettle();
+    await tester.tap(copy);
+    await tester.pumpAndSettle();
+    final gateway = dependencies.shareGateway as FakeShareGateway;
+    expect(gateway.copied.single, contains('OpenDua, CC BY 4.0'));
+  });
+
+  testWidgets('every kind of book item fits a small phone', (tester) async {
+    await launch(tester);
+    await openBooks(tester);
+    final book = loadBundledDuaBook();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+
+    // Chapters with notes, alternatives, speakers, repeats and gaps.
+    for (final id in _unusualEntries) {
+      final chapter = book.chapters.firstWhere(
+        (c) => c.entries.any((entry) => entry.id == id),
+      );
+      unawaited(navigator.push(ChapterScreen.route(book, chapter.number)));
+      await tester.pumpAndSettle();
+      final panel = find.byWidgetPredicate(
+        (w) => w is DuaEntryPanel && w.entry.id == id,
+      );
+      await tester.scrollUntilVisible(
+        panel,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      navigator.pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('sources are credited and linked', (tester) async {
+    await launch(tester);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Sources & credits'), 300);
+    await tester.ensureVisible(find.text('Sources & credits'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sources & credits'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('https://tanzil.net'));
+    await tester.pumpAndSettle();
+
+    final opener = dependencies.linkOpener as FakeLinkOpener;
+    expect(opener.opened, ['https://tanzil.net']);
+  });
 }
+
+/// A narration, a repeat group, two speakers and a text with a gap.
+const _unusualEntries = [
+  'entry-000149',
+  'entry-000236',
+  'entry-000188',
+  'entry-000162',
+];

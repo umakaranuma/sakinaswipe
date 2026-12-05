@@ -32,6 +32,10 @@ dependencies:
   gal: ^3.0.1
   audio_session: ^0.2.4
 
+  # Quran reader and source links
+  scrollable_positioned_list: ^0.3.8
+  url_launcher: ^6.3.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -42,6 +46,10 @@ flutter:
 
   assets:
     - assets/data/cards.json
+    - assets/quran/quran-uthmani.txt
+    - assets/quran/en-pickthall.txt
+    - assets/quran/metadata.json
+    - assets/duas/hisn_al_muslim.json
     - assets/fonts/lato/OFL.txt
     - assets/fonts/amiri/OFL.txt
 

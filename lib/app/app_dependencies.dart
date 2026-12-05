@@ -2,7 +2,11 @@ import 'package:sakina_swipe/features/audio/application/downloads_controller.dar
 import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
+import 'package:sakina_swipe/features/credits/data/link_opener.dart';
+import 'package:sakina_swipe/features/duas/data/dua_book_repository.dart';
 import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
+import 'package:sakina_swipe/features/quran/application/reading_position_controller.dart';
+import 'package:sakina_swipe/features/quran/data/quran_repository.dart';
 import 'package:sakina_swipe/features/reminders/application/reminders_controller.dart';
 import 'package:sakina_swipe/features/routines/application/daily_progress_controller.dart';
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
@@ -18,6 +22,10 @@ class AppDependencies {
     required this.dailyProgress,
     required this.recitation,
     required this.downloads,
+    required this.quran,
+    required this.duaBook,
+    required this.readingPosition,
+    required this.linkOpener,
     required this.prayers,
     required this.reminders,
     required this.shareGateway,
@@ -30,6 +38,10 @@ class AppDependencies {
   final DailyProgressController dailyProgress;
   final RecitationController recitation;
   final DownloadsController downloads;
+  final QuranRepository quran;
+  final DuaBookRepository duaBook;
+  final ReadingPositionController readingPosition;
+  final LinkOpener linkOpener;
   final PrayersController prayers;
   final RemindersController reminders;
   final ShareGateway shareGateway;
