@@ -118,6 +118,9 @@ Which checkout a build uses follows from the keys it is given
 
 ### Connecting RevenueCat
 
+Step by step, including Play Console: [docs/SUBSCRIPTIONS.md](docs/SUBSCRIPTIONS.md).
+In short:
+
 1. In RevenueCat, create an entitlement named `pro`, attach the store products
    to it, and put them in the current offering as the Annual and Monthly
    packages. The paywall shows the store's own prices.

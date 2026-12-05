@@ -33,6 +33,8 @@ Use these everywhere, spelled exactly the same.
 
 ### Subscription names
 
+How to create these and connect RevenueCat: [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md).
+
 | Where | Item | Value |
 | --- | --- | --- |
 | Play Console | Subscription product ID | `sakina_pro` |
@@ -192,22 +194,24 @@ emulator into `store/play/raw/`, adjust the headlines in
 | --- | --- |
 | Privacy policy | The public address of `privacy.html` |
 | Ads | No |
-| Sign-in details (app access) | Add the instructions below: there is no login, but Pro is behind a subscription |
+| Sign-in details (app access) | **Yes**, part of the app is restricted: there is no login, but Pro needs a subscription |
 | Content rating | Answer the questionnaire truthfully; there is no violence, gambling or user chat |
 | Target audience | 13 and older (including children adds the Families rules) |
 | Financial features | None |
 | Health | No health features |
 | News, government app | No |
 
-Sign-in instructions for the reviewer:
+Google's reviewers do not buy subscriptions or use free trials, so they need
+another way into Pro. **The app has none yet:** add a reviewer access code before
+submitting. Then add one instruction, with no username or password:
 
 ```
-No account or login is needed. All reading, prayer and reminder features are open.
-Streaks & history, four reading themes, images without watermark and the home-screen widget need the Sakina Pro subscription (Settings > Sakina Pro).
+No account or login is needed. Reading, prayers and reminders are open to everyone.
+Streaks & history, four reading themes, images without watermark and the home-screen widget need Sakina Pro.
+To unlock them without buying: Settings > Sakina Pro > Reviewer access, then enter [CODE].
 ```
 
-Submit for review only with a build that has the RevenueCat key and live
-subscriptions, or the reviewer cannot buy Pro.
+Keep the code out of Git, the store listing and screenshots.
 
 ### Data safety
 
@@ -216,7 +220,8 @@ is connected, declare:
 
 | Question | Answer |
 | --- | --- |
-| Data collected | Financial info: purchase history |
+| Data collected | Financial info: purchase history. Device or other IDs: the random installation ID RevenueCat creates |
+| Collected or shared | Collected only (RevenueCat is a service provider) |
 | Required or optional | Required |
 | Purposes | App functionality, analytics |
 | Processed only in memory | No |
@@ -224,7 +229,9 @@ is connected, declare:
 
 Check this against
 [RevenueCat's guide](https://www.revenuecat.com/docs/platform-resources/google-platform-resources/google-plays-data-safety)
-and any warning Play Console shows. The app removes the advertising ID.
+and any warning Play Console shows. That guide requires only purchase history;
+the ID is declared too because Google's definition of *Device or other IDs*
+includes installation IDs. The app removes the advertising ID.
 
 ## 7. Before you submit
 
