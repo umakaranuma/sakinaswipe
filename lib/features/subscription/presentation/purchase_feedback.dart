@@ -6,8 +6,11 @@ extension PurchaseFeedback on PurchaseOutcome {
   String? get message => switch (this) {
     PurchaseOutcome.success => 'Welcome to Sakina Pro.',
     PurchaseOutcome.cancelled => null,
+    PurchaseOutcome.pending =>
+      'Your payment is pending. Pro unlocks once it clears.',
     PurchaseOutcome.nothingToRestore => 'No previous purchase found.',
     PurchaseOutcome.unavailable => 'Purchases are not available yet.',
-    PurchaseOutcome.failed => 'Something went wrong. Please try again.',
+    PurchaseOutcome.failed =>
+      'The payment did not go through. Please try again.',
   };
 }

@@ -35,6 +35,7 @@ dependencies:
   # Quran reader and source links
   scrollable_positioned_list: ^0.3.8
   url_launcher: ^6.3.3
+  purchases_flutter: 9.16.1
 
 dev_dependencies:
   flutter_test:

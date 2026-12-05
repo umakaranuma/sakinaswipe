@@ -29,6 +29,9 @@ class SubscriptionPlan {
 enum PurchaseOutcome {
   success,
   cancelled,
+
+  /// Paid for, but the store has not confirmed it yet.
+  pending,
   nothingToRestore,
 
   /// Billing is not connected in this build.

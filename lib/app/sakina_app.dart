@@ -18,7 +18,9 @@ class SakinaApp extends StatelessWidget {
       providers: [
         Provider.value(value: dependencies.catalog),
         Provider.value(value: dependencies.shareGateway),
-        Provider.value(value: dependencies.subscriptions),
+        Provider.value(value: dependencies.dailyWidget),
+        ChangeNotifierProvider.value(value: dependencies.pro),
+        ChangeNotifierProvider.value(value: dependencies.history),
         Provider.value(value: dependencies.quran),
         Provider.value(value: dependencies.duaBook),
         Provider.value(value: dependencies.linkOpener),
@@ -34,6 +36,7 @@ class SakinaApp extends StatelessWidget {
       ],
       child: MaterialApp(
         title: AppConfig.appName,
+        navigatorKey: dependencies.navigatorKey,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         home: const _RootGate(),

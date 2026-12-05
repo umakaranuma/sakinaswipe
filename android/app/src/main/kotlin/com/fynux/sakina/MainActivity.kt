@@ -9,6 +9,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         downloads = DownloadsChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        DailyDuaChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onRequestPermissionsResult(

@@ -1,10 +1,13 @@
+import 'package:flutter/widgets.dart';
 import 'package:sakina_swipe/features/audio/application/downloads_controller.dart';
 import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
 import 'package:sakina_swipe/features/credits/data/licence_repository.dart';
 import 'package:sakina_swipe/features/credits/data/link_opener.dart';
+import 'package:sakina_swipe/features/daily_widget/application/daily_widget_sync.dart';
 import 'package:sakina_swipe/features/duas/data/dua_book_repository.dart';
+import 'package:sakina_swipe/features/history/application/history_controller.dart';
 import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
 import 'package:sakina_swipe/features/quran/application/reading_position_controller.dart';
 import 'package:sakina_swipe/features/quran/data/quran_repository.dart';
@@ -12,7 +15,7 @@ import 'package:sakina_swipe/features/reminders/application/reminders_controller
 import 'package:sakina_swipe/features/routines/application/daily_progress_controller.dart';
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
-import 'package:sakina_swipe/features/subscription/data/subscription_service.dart';
+import 'package:sakina_swipe/features/subscription/application/pro_controller.dart';
 
 /// Everything with app-long lifetime. Tests build their own with fakes.
 class AppDependencies {
@@ -31,7 +34,10 @@ class AppDependencies {
     required this.prayers,
     required this.reminders,
     required this.shareGateway,
-    required this.subscriptions,
+    required this.pro,
+    required this.history,
+    required this.dailyWidget,
+    required this.navigatorKey,
   });
 
   final ContentCatalog catalog;
@@ -48,5 +54,10 @@ class AppDependencies {
   final PrayersController prayers;
   final RemindersController reminders;
   final ShareGateway shareGateway;
-  final SubscriptionService subscriptions;
+  final ProController pro;
+  final HistoryController history;
+  final DailyWidgetSync dailyWidget;
+
+  /// Lets the test checkout open over whatever screen asked for a purchase.
+  final GlobalKey<NavigatorState> navigatorKey;
 }

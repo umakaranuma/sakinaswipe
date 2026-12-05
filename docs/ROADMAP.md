@@ -14,6 +14,7 @@ qualified person before it ships.
 | Routines | Morning, Evening, Before Sleep, After Prayer                      |
 | Prayers  | Five obligatory, plus Tahajjud, Duha, Witr and up to 10 of your own |
 | Focus    | Anxiety, Morning/Evening, Hadith, Gratitude/Forgiveness, Sleep    |
+| Pro      | Extra themes, plain images, streaks and history, Android widget   |
 
 ## New focus types
 
@@ -77,12 +78,11 @@ Two things to settle first:
 | Hijri calendar             | Ramadan, Eid, white days; allow a day's adjustment |
 | Ramadan mode               | Suhoor and iftar reminders, fasting and Quran log  |
 | Make-up (qada) tracker     | Missed prayers and fasts                           |
-| Gentle streaks and history | Weekly view of prayers and routines                |
 | Qibla compass              | Needs location and sensors                         |
 | Dark mode                  | Night reading                                      |
-| Home-screen widgets        | Already advertised on the paywall                  |
+| iOS home-screen widget     | Android has the daily dua widget                   |
 | Backup and sync            | Keep progress when changing phones                 |
 | Zakat calculator           | Needs careful review                               |
 
-Keep prayer times, reminders and the core Adhkar free. Premium fits extra
-reciters, themes, widgets and offline packs.
+Keep prayer times, reminders and the core Adhkar free. Extra reciters and
+content packs could join Pro once licensed audio and reviewed texts exist.

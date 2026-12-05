@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sakina_swipe/core/theme/reading_theme.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
 import 'package:sakina_swipe/features/reminders/application/reminders_controller.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_repository.dart';
@@ -60,13 +61,35 @@ void main() {
   group('SettingsController', () {
     test('never hides both Arabic and translation', () async {
       final repository = SettingsRepository(await emptyPreferences());
-      final controller = SettingsController(repository);
+      final controller = SettingsController(
+        repository,
+        access: FakeFeatureAccess(),
+      );
 
       await controller.setTextLayers(arabic: false);
       await controller.setTextLayers(translation: false);
 
       expect(controller.settings.showTranslation, isTrue);
       expect(repository.load().showArabic, isFalse);
+    });
+
+    test('holds a Pro theme back without losing the choice', () async {
+      final repository = SettingsRepository(await emptyPreferences());
+      final access = FakeFeatureAccess();
+      final controller = SettingsController(repository, access: access);
+
+      await controller.setReadingTheme(ReadingTheme.warmSand);
+      expect(repository.load().readingTheme, ReadingTheme.parchment);
+
+      access.isUnlocked = true;
+      await controller.setReadingTheme(ReadingTheme.warmSand);
+      expect(controller.settings.readingTheme, ReadingTheme.warmSand);
+
+      access.isUnlocked = false;
+      expect(controller.settings.readingTheme, ReadingTheme.parchment);
+      // Changing something else must not write the fallback over the choice.
+      await controller.setTextScale(1.2);
+      expect(repository.load().readingTheme, ReadingTheme.warmSand);
     });
   });
 

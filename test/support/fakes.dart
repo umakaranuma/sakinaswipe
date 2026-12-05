@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_cache.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_player.dart';
 import 'package:sakina_swipe/features/credits/data/link_opener.dart';
+import 'package:sakina_swipe/features/daily_widget/data/home_widget_gateway.dart';
+import 'package:sakina_swipe/features/daily_widget/domain/widget_entry.dart';
 import 'package:sakina_swipe/features/duas/data/dua_book_repository.dart';
 import 'package:sakina_swipe/features/duas/domain/dua_book.dart';
 import 'package:sakina_swipe/features/quran/data/quran_repository.dart';
@@ -12,6 +14,8 @@ import 'package:sakina_swipe/features/quran/domain/quran.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_scheduler.dart';
 import 'package:sakina_swipe/features/reminders/domain/daily_notification.dart';
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
+import 'package:sakina_swipe/features/subscription/domain/feature_access.dart';
+import 'package:sakina_swipe/features/subscription/domain/pro_feature.dart';
 
 class FakeRecitationPlayer implements RecitationPlayer {
   final playing = StreamController<bool>.broadcast(sync: true);
@@ -170,3 +174,31 @@ Stream<LicenseEntry> fakeLicences() => Stream.fromIterable(const [
   LicenseEntryWithLineBreaks(['Lato'], 'SIL Open Font License\n\nFont terms.'),
   LicenseEntryWithLineBreaks(['async', 'provider'], 'BSD terms.'),
 ]);
+
+class FakeFeatureAccess extends ChangeNotifier implements FeatureAccess {
+  var _isUnlocked = false;
+
+  set isUnlocked(bool value) {
+    _isUnlocked = value;
+    notifyListeners();
+  }
+
+  @override
+  bool allows(ProFeature feature) => _isUnlocked;
+}
+
+class FakeHomeWidgetGateway implements HomeWidgetGateway {
+  final updates = <({bool isUnlocked, int entries})>[];
+
+  @override
+  Future<void> update({
+    required bool isUnlocked,
+    required List<WidgetEntry> entries,
+    DateTime? lockAt,
+  }) async {
+    updates.add((isUnlocked: isUnlocked, entries: entries.length));
+  }
+
+  @override
+  Future<bool> pin() async => false;
+}

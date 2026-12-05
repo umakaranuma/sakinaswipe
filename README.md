@@ -86,7 +86,58 @@ The book button on the home screen opens both. They ship inside the app (about
 The share screen renders a card as a 1080 px wide PNG with the app's watermark.
 *Share Image* hands it to the system share sheet (`share_plus`). *Download*
 writes it to `Download/Sakina Swipe` on Android, through the app's own platform
-channel (`DownloadsChannel.kt`), and to Photos on iOS.
+channel (`DownloadsChannel.kt`), and to Photos on iOS. Sakina Pro can remove the
+watermark; the text's reference and credit always stay on the image.
+
+## Sakina Pro
+
+| Free | Pro |
+| --- | --- |
+| Quran, dua book, cards, routines, prayers, reminders, recitations, bookmarks | Streaks and history |
+| Parchment and Emerald Night themes | Warm Sand, Midnight Calm, Rose Dawn and Olive Grove themes |
+| Sharing and downloads, with watermark | Images without watermark |
+| | Daily dua home-screen widget (Android only) |
+
+`ProFeature` lists everything that is locked. Screens ask `FeatureAccess`, or
+call `ensurePro`, which opens the paywall.
+
+### Payments
+
+Which checkout a build uses follows from the keys it is given
+(`BillingSetup.resolve`):
+
+| Build | Keys given | Checkout |
+| --- | --- | --- |
+| Debug | none | The app's pretend checkout: pay, decline or cancel |
+| Debug | Test Store key | [RevenueCat Test Store](https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store) |
+| Debug | store key only | The real store (use sandbox or licence testers) |
+| Release | store key | The real store |
+| Release | none, or a test key | Nothing can be bought |
+
+*Settings > Sakina Pro > End test subscription* locks the pretend purchase again.
+
+### Connecting RevenueCat
+
+1. In RevenueCat, create an entitlement named `pro`, attach the store products
+   to it, and put them in the current offering as the Annual and Monthly
+   packages. The paywall shows the store's own prices.
+2. Copy `config/revenuecat.example.json` to `config/revenuecat.json`, which is
+   gitignored, and fill in the **public** keys. Never put a secret `sk_` key
+   there; the app refuses it.
+3. `flutter run --dart-define-from-file=config/revenuecat.json`, and pass the
+   same flag to `flutter build`.
+
+## Permissions
+
+| Android permission | Used for |
+| --- | --- |
+| Internet, network state | Recitation downloads and purchases |
+| Notifications, run at start-up, vibrate | Reminders; the app asks when one is switched on |
+| Write storage (Android 10 and older) | Saving images to Downloads |
+| Billing | Google Play purchases |
+
+The advertising ID permission is removed in the manifest, and RevenueCat is told
+not to collect device identifiers.
 
 ## Logo and icons
 
@@ -129,7 +180,9 @@ lib/
     reminders/      local daily notifications (shared by prayers)
     onboarding/     first-run flow
     settings/       preferences
-    subscription/   paywall and billing boundary
+    subscription/   Pro features, paywall and purchases
+    history/        streaks and past days
+    daily_widget/   the Android home-screen widget
 ```
 
 Inside a feature:
@@ -153,11 +206,10 @@ development starter set and need scholarly review before release.
 
 ## Not connected yet
 
-| Item           | Where it plugs in                                                    |
-| -------------- | -------------------------------------------------------------------- |
-| RevenueCat     | Implement `SubscriptionService`, then swap it in `bootstrap.dart`    |
-| Premium gating | Nothing is locked until billing exists                               |
-| Firebase       | Not used yet; reminders are local notifications                      |
+| Item       | State                                                               |
+| ---------- | ------------------------------------------------------------------- |
+| RevenueCat | Built; needs your keys (see *Connecting RevenueCat*)                |
+| Firebase   | Not used; reminders are local notifications                         |
 
 ## Before store release
 
@@ -175,5 +227,8 @@ development starter set and need scholarly review before release.
 - Release signing key (release builds still use the debug key).
 - Confirm you own the logo, or have the right to use it as a trade mark.
 - Terms of use and privacy policy links on the paywall.
-- Home-screen widgets and streaks are advertised on the paywall but not built.
+- Create the subscriptions in Play Console and App Store Connect, and test a
+  real purchase, renewal, cancellation and restore with sandbox testers.
+- `purchases_flutter` still applies the Kotlin Gradle plugin, which a future
+  Flutter release may reject; update the package when it moves off it.
 - iOS has been configured but not built (requires macOS).

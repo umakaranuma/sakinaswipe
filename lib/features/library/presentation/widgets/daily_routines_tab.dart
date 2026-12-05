@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
+import 'package:sakina_swipe/features/history/presentation/history_tile.dart';
 import 'package:sakina_swipe/features/library/presentation/widgets/routine_list.dart';
 
 class DailyRoutinesTab extends StatelessWidget {
@@ -19,6 +20,8 @@ class DailyRoutinesTab extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTypography.bodySm,
         ),
+        SizedBox(height: AppSpacing.md),
+        HistoryTile(),
       ],
     );
   }

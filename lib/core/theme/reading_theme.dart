@@ -25,6 +25,7 @@ enum ReadingTheme {
   ),
   warmSand(
     label: 'Warm Sand',
+    isPro: true,
     background: AppColors.secondaryContainer,
     backgroundEnd: Color(0xFFEFE1C4),
     text: Color(0xFF3B2F1B),
@@ -32,6 +33,39 @@ enum ReadingTheme {
     accent: Color(0xFF9A7430),
     tagBackground: Color(0xFFEDE0C6),
     border: Color(0xFFE6D8BC),
+  ),
+  midnightCalm(
+    label: 'Midnight Calm',
+    isPro: true,
+    background: Color(0xFF1D2B45),
+    backgroundEnd: Color(0xFF0E1628),
+    text: Color(0xFFEEF1F8),
+    mutedText: Color(0xFFAAB6CF),
+    accent: Color(0xFFD9B872),
+    tagBackground: Color(0xFF2B3C5E),
+    border: Color(0xFF33466C),
+  ),
+  roseDawn(
+    label: 'Rose Dawn',
+    isPro: true,
+    background: Color(0xFFFBEDEA),
+    backgroundEnd: Color(0xFFF4D9D3),
+    text: Color(0xFF4A2A2A),
+    mutedText: Color(0xFF7D5A58),
+    accent: Color(0xFFA85C5C),
+    tagBackground: Color(0xFFF3DBD6),
+    border: Color(0xFFEBCBC5),
+  ),
+  oliveGrove(
+    label: 'Olive Grove',
+    isPro: true,
+    background: Color(0xFFEEF0E0),
+    backgroundEnd: Color(0xFFDCE1C4),
+    text: Color(0xFF2E3621),
+    mutedText: Color(0xFF5E6749),
+    accent: Color(0xFF6F742A),
+    tagBackground: Color(0xFFE0E5CB),
+    border: Color(0xFFD2D8B8),
   );
 
   const ReadingTheme({
@@ -43,9 +77,13 @@ enum ReadingTheme {
     required this.accent,
     required this.tagBackground,
     required this.border,
+    this.isPro = false,
   });
 
   final String label;
+
+  /// Whether the theme needs Sakina Pro.
+  final bool isPro;
   final Color background;
 
   /// The colour [background] fades into on large surfaces.

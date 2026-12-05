@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Daily dua</string>
+    <string name="widget_description">A short dua on your home screen (Sakina Pro)</string>
+    <string name="widget_locked">Open Sakina Swipe to unlock the daily dua with Sakina Pro.</string>
+</resources>

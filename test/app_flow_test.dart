@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_swipe/app/app_dependencies.dart';
 import 'package:sakina_swipe/app/sakina_app.dart';
+import 'package:sakina_swipe/core/theme/reading_theme.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
 import 'package:sakina_swipe/features/duas/presentation/chapter_screen.dart';
 import 'package:sakina_swipe/features/duas/presentation/widgets/dua_entry_panel.dart';
+import 'package:sakina_swipe/features/library/presentation/widgets/prayers_tab.dart';
 import 'package:sakina_swipe/features/quran/domain/verse.dart';
 import 'package:sakina_swipe/features/reader/presentation/card_detail_screen.dart';
+import 'package:sakina_swipe/features/share/presentation/widgets/share_canvas.dart';
 
 import 'support/fakes.dart';
 import 'support/test_dependencies.dart';
@@ -17,12 +20,16 @@ void main() {
   late AppDependencies dependencies;
 
   /// Starts the app on a small phone, so layout overflows fail the test.
-  Future<void> launch(WidgetTester tester, {bool onboarded = true}) async {
+  Future<void> launch(
+    WidgetTester tester, {
+    bool onboarded = true,
+    TestBilling? billing,
+  }) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    dependencies = await testDependencies();
+    dependencies = await testDependencies(billing: billing);
     if (onboarded) await dependencies.settings.completeOnboarding();
     await tester.pumpWidget(SakinaApp(dependencies: dependencies));
     await tester.pumpAndSettle();
@@ -462,6 +469,125 @@ void main() {
     expect(find.text('Licence 1 of 2'), findsOneWidget);
     expect(find.text('Provider terms.'), findsOneWidget);
   });
+
+  /// Buys Pro from the paywall that is open.
+  Future<void> pay(
+    WidgetTester tester, {
+    String how = 'Pay successfully',
+  }) async {
+    await tester.tap(find.text('Start 7-Day Free Trial'));
+    // The button spins behind the checkout, so the screen never settles.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text(how));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a Pro theme is bought in the test checkout, and lost again', (
+    tester,
+  ) async {
+    await launch(tester, billing: localTestBilling);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    final semantics = tester.ensureSemantics();
+    await tester.scrollUntilVisible(
+      find.text('Unlock Sakina Pro'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      tester.getSemantics(find.text('Unlock Sakina Pro')).label,
+      isNot(contains('No money is charged')),
+    );
+    semantics.dispose();
+    await tester.scrollUntilVisible(
+      find.text('Warm Sand'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await reveal(tester, find.text('Warm Sand'));
+
+    expect(find.text('Carry peace into every day'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('No money is charged'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    await pay(tester, how: 'Decline the card');
+    expect(find.textContaining('did not go through'), findsOneWidget);
+    expect(dependencies.pro.isPro, isFalse);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    await pay(tester);
+    expect(dependencies.pro.isPro, isTrue);
+    expect(find.text('Settings'), findsOneWidget);
+    expect(dependencies.settings.settings.readingTheme, ReadingTheme.warmSand);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    await reveal(tester, find.text('End test subscription'));
+    expect(dependencies.pro.isPro, isFalse);
+    expect(dependencies.settings.settings.readingTheme, ReadingTheme.parchment);
+  });
+
+  testWidgets('removing the watermark needs Pro', (tester) async {
+    await launch(tester, billing: localTestBilling);
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+    Finder onImage(String text) => find.descendant(
+      of: find.byType(ShareCanvas),
+      matching: find.text(text),
+    );
+    expect(onImage('Sakina Swipe'), findsOneWidget);
+
+    await tester.tap(find.text('Remove watermark'));
+    await tester.pumpAndSettle();
+    await pay(tester);
+    expect(onImage('Sakina Swipe'), findsNothing);
+    // The credit of the text stays on the image.
+    expect(onImage(dependencies.catalog.cards.first.reference), findsOneWidget);
+  });
+
+  testWidgets('streaks open for Pro and show what was done', (tester) async {
+    await launch(tester, billing: localTestBilling);
+    await dependencies.prayers.togglePrayed(dependencies.prayers.tracked.first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Next:'));
+    await tester.pumpAndSettle();
+
+    await reveal(
+      tester,
+      find.text('Streaks & history'),
+      within: find.byType(PrayersTab),
+    );
+    await pay(tester);
+
+    expect(find.text('1-day streak'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Today'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('1 of 5 prayed'), findsOneWidget);
+  });
+}
+
+/// Scrolls to something and taps it.
+Future<void> reveal(
+  WidgetTester tester,
+  Finder finder, {
+  Finder? within,
+}) async {
+  final page = within == null
+      ? find.byType(Scrollable)
+      : find.descendant(of: within, matching: find.byType(Scrollable));
+  await tester.scrollUntilVisible(finder, 200, scrollable: page.first);
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
 }
 
 /// A narration, a repeat group, two speakers and a text with a gap.

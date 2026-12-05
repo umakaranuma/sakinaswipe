@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sakina_swipe/core/theme/app_colors.dart';
@@ -6,19 +7,25 @@ import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/chips.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
-import 'package:sakina_swipe/features/subscription/data/subscription_service.dart';
+import 'package:sakina_swipe/features/subscription/application/pro_controller.dart';
+import 'package:sakina_swipe/features/subscription/domain/pro_feature.dart';
 import 'package:sakina_swipe/features/subscription/domain/subscription_plan.dart';
 import 'package:sakina_swipe/features/subscription/presentation/purchase_feedback.dart';
 import 'package:sakina_swipe/features/subscription/presentation/widgets/benefit_list.dart';
+import 'package:sakina_swipe/features/subscription/presentation/widgets/membership_card.dart';
 import 'package:sakina_swipe/features/subscription/presentation/widgets/plan_tile.dart';
+import 'package:sakina_swipe/features/subscription/presentation/widgets/test_mode_note.dart';
 
-/// Sakina Pro offer. Always dismissible: the core feed stays free.
+/// Sakina Pro offer. Always dismissible: daily worship stays free.
 class PaywallScreen extends StatefulWidget {
-  const PaywallScreen({super.key});
+  const PaywallScreen({this.highlight, super.key});
 
-  static Route<void> route() => MaterialPageRoute(
+  /// The locked feature that led here.
+  final ProFeature? highlight;
+
+  static Route<void> route({ProFeature? highlight}) => MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => const PaywallScreen(),
+    builder: (_) => PaywallScreen(highlight: highlight),
   );
 
   @override
@@ -26,8 +33,8 @@ class PaywallScreen extends StatefulWidget {
 }
 
 class _PaywallScreenState extends State<PaywallScreen> {
-  late final SubscriptionService _service = context.read<SubscriptionService>();
-  late final Future<List<SubscriptionPlan>> _plans = _service.loadPlans();
+  late final ProController _pro = context.read<ProController>();
+  late final Future<List<SubscriptionPlan>> _plans = _pro.loadPlans();
   String? _selectedId;
   bool _isBusy = false;
 
@@ -43,24 +50,34 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final status = context.watch<ProController>().status;
+
     return Scaffold(
       body: SafeArea(
         child: FutureBuilder(
           future: _plans,
           builder: (context, snapshot) {
             final plans = snapshot.data ?? const <SubscriptionPlan>[];
-            final selected = plans.isEmpty
-                ? null
-                : plans.firstWhere(
-                    (plan) => plan.id == _selectedId,
-                    orElse: () => plans.first,
-                  );
+            final selected =
+                plans.where((plan) => plan.id == _selectedId).firstOrNull ??
+                plans.firstOrNull;
 
             return Column(
               children: [
                 _header,
-                Expanded(child: _offer(plans, selected, snapshot.hasError)),
-                _footer(selected),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    children: [
+                      ..._pitch,
+                      if (status.isPro)
+                        MembershipCard(status: status)
+                      else
+                        ..._offer(snapshot, selected),
+                    ],
+                  ),
+                ),
+                if (!status.isPro) _footer(selected),
               ],
             );
           },
@@ -80,64 +97,66 @@ class _PaywallScreenState extends State<PaywallScreen> {
         ),
         const Spacer(),
         TextButton(
-          onPressed: _isBusy ? null : () => _run(_service.restore),
+          onPressed: _isBusy ? null : () => _run(_pro.restore),
           child: const Text('Restore'),
         ),
       ],
     ),
   );
 
-  Widget _offer(
-    List<SubscriptionPlan> plans,
-    SubscriptionPlan? selected,
-    bool hasError,
-  ) {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: TagLabel(label: 'SAKINA PRO', dotColor: AppColors.secondary),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        const Text(
-          'Carry peace into every day',
-          style: AppTypography.headlineMd,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        const Text(
-          'Unlock all mood packs, offline audio recitations, and custom '
-          'themes.',
-          style: AppTypography.bodyMd,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        const BenefitList(
-          benefits: [
-            'Full mood & situational Dua packs',
-            'Offline audio recitations & Adhkar routines',
-            'Warm parchment & midnight calm themes',
-            'Home-screen widgets & daily streaks',
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        if (hasError)
-          const Text(
-            'Plans could not be loaded. Please try again later.',
-            style: AppTypography.bodyMd,
-          ),
-        for (final plan in plans)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: PlanTile(
-              plan: plan,
-              isSelected: plan.id == selected?.id,
-              onTap: () => setState(() => _selectedId = plan.id),
-            ),
-          ),
-        if (selected?.terms case final terms?)
-          Text(terms, textAlign: TextAlign.center, style: AppTypography.bodySm),
+  List<Widget> get _pitch => [
+    const Align(
+      alignment: Alignment.centerLeft,
+      child: TagLabel(label: 'SAKINA PRO', dotColor: AppColors.secondary),
+    ),
+    const SizedBox(height: AppSpacing.sm),
+    const Text('Carry peace into every day', style: AppTypography.headlineMd),
+    const SizedBox(height: AppSpacing.xs),
+    const Text(
+      'The Quran, duas, prayers, reminders, recitations and sharing stay free. '
+      'Pro adds these extras.',
+      style: AppTypography.bodyMd,
+    ),
+    const SizedBox(height: AppSpacing.sm),
+    BenefitList(
+      highlight: widget.highlight,
+      features: [
+        for (final feature in ProFeature.values)
+          if (feature.isOfferedOn(defaultTargetPlatform)) feature,
       ],
-    );
+    ),
+    const SizedBox(height: AppSpacing.md),
+  ];
+
+  List<Widget> _offer(
+    AsyncSnapshot<List<SubscriptionPlan>> snapshot,
+    SubscriptionPlan? selected,
+  ) {
+    final plans = snapshot.data;
+    return [
+      if (_pro.billing.isTest) ...[
+        TestModeNote(mode: _pro.billing),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+      if (snapshot.hasError)
+        const Text(
+          'Plans could not be loaded. Please try again later.',
+          style: AppTypography.bodyMd,
+        )
+      else if (plans != null && plans.isEmpty)
+        const Text('No plans are on offer yet.', style: AppTypography.bodyMd),
+      for (final plan in plans ?? const <SubscriptionPlan>[])
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: PlanTile(
+            plan: plan,
+            isSelected: plan.id == selected?.id,
+            onTap: () => setState(() => _selectedId = plan.id),
+          ),
+        ),
+      if (selected?.terms case final terms?)
+        Text(terms, textAlign: TextAlign.center, style: AppTypography.bodySm),
+    ];
   }
 
   Widget _footer(SubscriptionPlan? selected) {
@@ -150,11 +169,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
         showMessage(context, 'This page will be published before release.');
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.xs,
-        AppSpacing.md,
-        AppSpacing.xs,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
       ),
       child: Column(
         children: [
@@ -163,7 +180,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
             isBusy: _isBusy,
             onPressed: selected == null
                 ? null
-                : () => _run(() => _service.purchase(selected)),
+                : () => _run(() => _pro.purchase(selected)),
           ),
           Wrap(
             alignment: WrapAlignment.center,
@@ -172,7 +189,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
               link('Privacy', legalPending),
               link(
                 'Restore Purchases',
-                _isBusy ? null : () => _run(_service.restore),
+                _isBusy ? null : () => _run(_pro.restore),
               ),
             ],
           ),

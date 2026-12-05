@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:sakina_swipe/app/app_dependencies.dart';
 import 'package:sakina_swipe/core/config/app_config.dart';
 import 'package:sakina_swipe/features/audio/application/downloads_controller.dart';
@@ -13,7 +14,12 @@ import 'package:sakina_swipe/features/bookmarks/data/bookmark_repository.dart';
 import 'package:sakina_swipe/features/content/data/card_repository.dart';
 import 'package:sakina_swipe/features/credits/data/licence_repository.dart';
 import 'package:sakina_swipe/features/credits/data/link_opener.dart';
+import 'package:sakina_swipe/features/daily_widget/application/daily_widget_sync.dart';
+import 'package:sakina_swipe/features/daily_widget/data/home_widget_gateway.dart';
+import 'package:sakina_swipe/features/daily_widget/domain/widget_entry.dart';
 import 'package:sakina_swipe/features/duas/data/dua_book_repository.dart';
+import 'package:sakina_swipe/features/history/application/history_controller.dart';
+import 'package:sakina_swipe/features/history/data/history_repository.dart';
 import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
 import 'package:sakina_swipe/features/prayers/data/prayer_repository.dart';
 import 'package:sakina_swipe/features/quran/application/reading_position_controller.dart';
@@ -27,7 +33,13 @@ import 'package:sakina_swipe/features/routines/data/daily_progress_repository.da
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
 import 'package:sakina_swipe/features/settings/data/settings_repository.dart';
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
-import 'package:sakina_swipe/features/subscription/data/placeholder_subscription_service.dart';
+import 'package:sakina_swipe/features/subscription/application/pro_controller.dart';
+import 'package:sakina_swipe/features/subscription/data/local_test_subscription_service.dart';
+import 'package:sakina_swipe/features/subscription/data/revenue_cat_subscription_service.dart';
+import 'package:sakina_swipe/features/subscription/data/subscription_service.dart';
+import 'package:sakina_swipe/features/subscription/data/unavailable_subscription_service.dart';
+import 'package:sakina_swipe/features/subscription/domain/billing_setup.dart';
+import 'package:sakina_swipe/features/subscription/presentation/test_checkout_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Composition root: the only place that picks concrete implementations.
@@ -37,6 +49,16 @@ Future<AppDependencies> bootstrap() async {
   final preferences = await SharedPreferences.getInstance();
   final catalog = await AssetCardRepository().loadCatalog();
   final scheduler = LocalNotificationScheduler();
+  final navigatorKey = GlobalKey<NavigatorState>();
+  final pro = ProController(_billing(preferences, navigatorKey));
+  // Must not delay or block the first frame.
+  unawaited(pro.start());
+  final dailyWidget = DailyWidgetSync(
+    pro: pro,
+    gateway: const PlatformHomeWidgetGateway(),
+    entries: widgetEntries(catalog),
+  );
+  unawaited(dailyWidget.push());
   final reminders = RemindersController(
     repository: ReminderRepository(preferences),
     scheduler: scheduler,
@@ -45,8 +67,11 @@ Future<AppDependencies> bootstrap() async {
     repository: PrayerRepository(preferences),
     scheduler: scheduler,
   );
-  // Must not delay or block the first frame.
   unawaited(_reschedule(reminders, prayers));
+  final dailyProgress = DailyProgressController(
+    repository: DailyProgressRepository(preferences),
+    catalog: catalog,
+  );
 
   final recitationCache = DiskRecitationCache();
   const recitationSource = RecitationSource(cdnBaseUrl: AppConfig.audioBaseUrl);
@@ -58,12 +83,17 @@ Future<AppDependencies> bootstrap() async {
 
   return AppDependencies(
     catalog: catalog,
-    settings: SettingsController(SettingsRepository(preferences)),
-    bookmarks: BookmarksController(BookmarkRepository(preferences)),
-    dailyProgress: DailyProgressController(
-      repository: DailyProgressRepository(preferences),
-      catalog: catalog,
+    navigatorKey: navigatorKey,
+    pro: pro,
+    dailyWidget: dailyWidget,
+    history: HistoryController(
+      repository: HistoryRepository(preferences),
+      prayers: prayers,
+      progress: dailyProgress,
     ),
+    settings: SettingsController(SettingsRepository(preferences), access: pro),
+    bookmarks: BookmarksController(BookmarkRepository(preferences)),
+    dailyProgress: dailyProgress,
     recitation: recitation,
     downloads: DownloadsController(
       catalog: catalog,
@@ -81,8 +111,33 @@ Future<AppDependencies> bootstrap() async {
     linkOpener: const ExternalLinkOpener(),
     licences: RegistryLicenceRepository(),
     shareGateway: const PlatformShareGateway(),
-    subscriptions: const PlaceholderSubscriptionService(),
   );
+}
+
+/// Chooses how this build takes payments, from the keys it was built with.
+SubscriptionService _billing(
+  SharedPreferences preferences,
+  GlobalKey<NavigatorState> navigator,
+) {
+  final setup = BillingSetup.resolve(
+    isDebug: kDebugMode,
+    testKey: AppConfig.revenueCatTestKey,
+    storeKey: defaultTargetPlatform == TargetPlatform.iOS
+        ? AppConfig.revenueCatIosKey
+        : AppConfig.revenueCatAndroidKey,
+  );
+  return switch (setup.mode) {
+    BillingMode.store || BillingMode.testStore => RevenueCatSubscriptionService(
+      setup: setup,
+      entitlement: AppConfig.proEntitlement,
+      preferences: preferences,
+    ),
+    BillingMode.localTest => LocalTestSubscriptionService(
+      preferences: preferences,
+      checkout: (plan) => showTestCheckout(navigator.currentContext!, plan),
+    ),
+    BillingMode.unavailable => UnavailableSubscriptionService(),
+  };
 }
 
 Future<void> _reschedule(

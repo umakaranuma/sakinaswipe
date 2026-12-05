@@ -12,6 +12,7 @@ import 'package:sakina_swipe/features/reminders/domain/reminder.dart';
 import 'package:sakina_swipe/features/reminders/presentation/reminder_tile.dart';
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
 import 'package:sakina_swipe/features/settings/presentation/widgets/reading_preferences.dart';
+import 'package:sakina_swipe/features/subscription/application/pro_controller.dart';
 import 'package:sakina_swipe/features/subscription/presentation/paywall_screen.dart';
 
 /// First-run flow: intent, reminders, display preferences.
@@ -49,10 +50,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _finish({required bool keepIntent}) async {
     // Captured first: completing onboarding removes this screen from the tree.
     final navigator = Navigator.of(context);
+    final isPro = context.read<ProController>().isPro;
     await context.read<SettingsController>().completeOnboarding(
       intent: keepIntent ? _intent : null,
     );
-    unawaited(navigator.push(PaywallScreen.route()));
+    if (!isPro) unawaited(navigator.push(PaywallScreen.route()));
   }
 
   @override

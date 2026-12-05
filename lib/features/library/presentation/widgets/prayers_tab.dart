@@ -5,6 +5,7 @@ import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
+import 'package:sakina_swipe/features/history/presentation/history_tile.dart';
 import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
 import 'package:sakina_swipe/features/prayers/presentation/manage_prayers_screen.dart';
 import 'package:sakina_swipe/features/prayers/presentation/widgets/prayer_tile.dart';
@@ -61,6 +62,8 @@ class PrayersTab extends StatelessWidget {
         ),
         const SectionHeader(title: 'After each prayer'),
         RoutineTile(summary: progress.summaryOf(RoutineKind.afterPrayer)),
+        const SizedBox(height: AppSpacing.sm),
+        const HistoryTile(),
       ],
     );
   }

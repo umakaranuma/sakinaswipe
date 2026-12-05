@@ -9,6 +9,7 @@ import 'package:sakina_swipe/core/theme/app_shadows.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/reading_theme.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
+import 'package:sakina_swipe/core/widgets/chips.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/features/content/domain/passage.dart';
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
@@ -16,6 +17,9 @@ import 'package:sakina_swipe/features/settings/presentation/widgets/reading_them
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
 import 'package:sakina_swipe/features/share/presentation/widgets/share_canvas.dart';
 import 'package:sakina_swipe/features/share/presentation/widgets/share_target_button.dart';
+import 'package:sakina_swipe/features/subscription/application/pro_controller.dart';
+import 'package:sakina_swipe/features/subscription/domain/pro_feature.dart';
+import 'package:sakina_swipe/features/subscription/presentation/pro_gate.dart';
 
 enum _Export { shareImage, download, shareText, copyText }
 
@@ -43,6 +47,9 @@ class _ShareScreenState extends State<ShareScreen> {
       .read<SettingsController>()
       .settings
       .readingTheme;
+
+  /// Leave the app's mark off the image: a Pro feature.
+  bool _isPlain = false;
 
   /// The export in progress, if any.
   _Export? _running;
@@ -139,10 +146,12 @@ class _ShareScreenState extends State<ShareScreen> {
             spacing: AppSpacing.sm,
             children: [
               ReadingThemePicker(
-                selected: _theme,
+                selected: _shownTheme,
+                isScrollable: true,
                 onSelected: (theme) => setState(() => _theme = theme),
               ),
               Expanded(child: _preview),
+              _watermarkPill,
               PrimaryButton(
                 label: 'Share Image',
                 icon: Icons.ios_share,
@@ -157,9 +166,44 @@ class _ShareScreenState extends State<ShareScreen> {
     );
   }
 
+  /// The chosen theme, unless Pro ended while this screen was open.
+  ReadingTheme get _shownTheme {
+    final pro = context.watch<ProController>();
+    return _theme.isPro && !pro.allows(ProFeature.themes)
+        ? context.read<SettingsController>().settings.readingTheme
+        : _theme;
+  }
+
+  bool get _showsWatermark =>
+      !(_isPlain &&
+          context.watch<ProController>().allows(ProFeature.plainImages));
+
+  Widget get _watermarkPill {
+    final isLocked = !context.watch<ProController>().allows(
+      ProFeature.plainImages,
+    );
+    final isPlain = !_showsWatermark;
+
+    return FilterPill(
+      label: 'Remove watermark',
+      icon: isLocked
+          ? Icons.lock_outline
+          : isPlain
+          ? Icons.check
+          : Icons.branding_watermark_outlined,
+      isSelected: isPlain,
+      onTap: () async {
+        if (!await ensurePro(context, ProFeature.plainImages)) return;
+        if (mounted) setState(() => _isPlain = !isPlain);
+      },
+    );
+  }
+
   /// Exactly what will be exported, scaled to fit.
   Widget get _preview {
     final settings = context.watch<SettingsController>().settings;
+    final theme = _shownTheme;
+    final showsWatermark = _showsWatermark;
 
     return Center(
       child: FittedBox(
@@ -176,7 +220,8 @@ class _ShareScreenState extends State<ShareScreen> {
               child: ShareCanvas(
                 passage: widget.passage,
                 settings: settings,
-                theme: _theme,
+                theme: theme,
+                showsWatermark: showsWatermark,
               ),
             ),
           ),

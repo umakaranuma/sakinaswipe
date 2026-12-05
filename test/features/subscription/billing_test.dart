@@ -1,0 +1,89 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sakina_swipe/features/subscription/data/designed_plans.dart';
+import 'package:sakina_swipe/features/subscription/data/local_test_subscription_service.dart';
+import 'package:sakina_swipe/features/subscription/domain/billing_setup.dart';
+import 'package:sakina_swipe/features/subscription/domain/pro_status.dart';
+import 'package:sakina_swipe/features/subscription/domain/subscription_plan.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/test_dependencies.dart';
+
+void main() {
+  group('BillingSetup', () {
+    BillingSetup resolve({
+      bool isDebug = false,
+      String test = '',
+      String store = '',
+    }) =>
+        BillingSetup.resolve(isDebug: isDebug, testKey: test, storeKey: store);
+
+    test('only debug builds ever simulate a purchase', () {
+      expect(resolve(isDebug: true).mode, BillingMode.localTest);
+      expect(
+        resolve(isDebug: true, test: 'test_a').mode,
+        BillingMode.testStore,
+      );
+      expect(resolve().mode, BillingMode.unavailable);
+      expect(resolve(test: 'test_a').mode, BillingMode.unavailable);
+      expect(resolve(store: 'test_a').mode, BillingMode.unavailable);
+    });
+
+    test('uses the store key, and the test key first while debugging', () {
+      expect(resolve(store: 'goog_a').mode, BillingMode.store);
+      expect(resolve(isDebug: true, store: 'goog_a').mode, BillingMode.store);
+      expect(
+        resolve(isDebug: true, test: 'test_a', store: 'goog_a').apiKey,
+        'test_a',
+      );
+      expect(resolve(test: 'test_a', store: 'goog_a').apiKey, 'goog_a');
+    });
+
+    test('refuses a secret key', () {
+      expect(resolve(store: 'sk_secret').mode, BillingMode.unavailable);
+      final debug = resolve(isDebug: true, store: 'sk_secret');
+      expect(debug.mode, BillingMode.localTest);
+      expect(debug.apiKey, isEmpty);
+    });
+  });
+
+  group('LocalTestSubscriptionService', () {
+    late SharedPreferences preferences;
+    var answer = TestCheckoutResult.paid;
+
+    LocalTestSubscriptionService service() => LocalTestSubscriptionService(
+      preferences: preferences,
+      checkout: (_) async => answer,
+    );
+
+    setUp(() async => preferences = await emptyPreferences());
+
+    test('unlocks only when the pretend payment succeeds', () async {
+      final billing = service();
+      Future<PurchaseOutcome> buy(TestCheckoutResult result) {
+        answer = result;
+        return billing.purchase(designedPlans.first);
+      }
+
+      expect(
+        await buy(TestCheckoutResult.cancelled),
+        PurchaseOutcome.cancelled,
+      );
+      expect(await buy(TestCheckoutResult.declined), PurchaseOutcome.failed);
+      expect(billing.status.value, ProStatus.free);
+      expect(await billing.restore(), PurchaseOutcome.nothingToRestore);
+
+      expect(await buy(TestCheckoutResult.paid), PurchaseOutcome.success);
+      expect(billing.status.value.isPro, isTrue);
+    });
+
+    test('remembers the purchase until it is ended', () async {
+      answer = TestCheckoutResult.paid;
+      await service().purchase(designedPlans.last);
+
+      final reopened = service();
+      expect(reopened.status.value.isPro, isTrue);
+      await reopened.endSubscription();
+      expect(service().status.value.isPro, isFalse);
+    });
+  });
+}

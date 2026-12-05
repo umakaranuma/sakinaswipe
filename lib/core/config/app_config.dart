@@ -15,4 +15,21 @@ abstract final class AppConfig {
     'AUDIO_BASE_URL',
     defaultValue: 'https://pub-56bb1b358be341eeb3578c2fb0ee665b.r2.dev',
   );
+
+  /// RevenueCat's public SDK keys, which are meant to ship inside the app (its
+  /// secret `sk_` keys never are). Supply them with
+  /// `--dart-define-from-file=config/revenuecat.json`.
+  static const revenueCatTestKey = String.fromEnvironment(
+    'REVENUECAT_TEST_KEY',
+  );
+  static const revenueCatAndroidKey = String.fromEnvironment(
+    'REVENUECAT_ANDROID_KEY',
+  );
+  static const revenueCatIosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
+
+  /// The RevenueCat entitlement that unlocks Sakina Pro.
+  static const proEntitlement = String.fromEnvironment(
+    'REVENUECAT_ENTITLEMENT',
+    defaultValue: 'pro',
+  );
 }

@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# RevenueCat keys of this checkout. See config/revenuecat.example.json.
+/config/revenuecat.json
 
 # Miscellaneous
 *.class

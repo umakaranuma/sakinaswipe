@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
-import 'package:sakina_swipe/core/theme/reading_theme.dart';
 import 'package:sakina_swipe/core/widgets/surface_card.dart';
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
 import 'package:sakina_swipe/features/settings/presentation/widgets/reading_theme_picker.dart';
@@ -50,7 +49,6 @@ class ReadingPreferences extends StatelessWidget {
           ),
         ),
         ReadingThemePicker(
-          themes: ReadingTheme.values,
           selected: settings.readingTheme,
           onSelected: controller.setReadingTheme,
         ),

@@ -15,6 +15,7 @@ class ShareCanvas extends StatelessWidget {
     required this.passage,
     required this.settings,
     required this.theme,
+    this.showsWatermark = true,
     super.key,
   });
 
@@ -25,6 +26,10 @@ class ShareCanvas extends StatelessWidget {
   final AppSettings settings;
   final ReadingTheme theme;
 
+  /// The app's mark and name. The reference, which carries the credits of the
+  /// text, is always shown.
+  final bool showsWatermark;
+
   @override
   Widget build(BuildContext context) {
     return MediaQuery.withNoTextScaling(
@@ -34,11 +39,12 @@ class ShareCanvas extends StatelessWidget {
         decoration: BoxDecoration(gradient: theme.gradient),
         child: Stack(
           children: [
-            Positioned.fill(
-              child: Center(
-                child: BrandWatermark(size: 260, color: theme.accent),
+            if (showsWatermark)
+              Positioned.fill(
+                child: Center(
+                  child: BrandWatermark(size: 260, color: theme.accent),
+                ),
               ),
-            ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
               child: _content,
@@ -95,8 +101,7 @@ class ShareCanvas extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: mutedStyle,
               ),
-              Divider(color: theme.border),
-              _signature,
+              if (showsWatermark) ...[Divider(color: theme.border), _signature],
             ],
           ),
         ],

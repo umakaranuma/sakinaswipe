@@ -29,6 +29,10 @@ class DailyProgressController extends ChangeNotifier {
   bool isComplete(ContentCard card, RoutineKind? routine) =>
       countOf(card, routine) >= card.repeatCount;
 
+  /// Every recitation counted today, in and out of routines.
+  int get recitationsToday =>
+      _todayCounts.values.fold(0, (sum, count) => sum + count);
+
   RoutineSummary summaryOf(RoutineKind routine) {
     final cards = _catalog.forRoutine(routine);
     return RoutineSummary(

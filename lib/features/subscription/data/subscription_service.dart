@@ -1,11 +1,27 @@
+import 'package:flutter/foundation.dart';
+import 'package:sakina_swipe/features/subscription/domain/billing_setup.dart';
+import 'package:sakina_swipe/features/subscription/domain/pro_status.dart';
 import 'package:sakina_swipe/features/subscription/domain/subscription_plan.dart';
 
-/// Billing boundary. The RevenueCat integration will implement this.
+/// The billing boundary.
 abstract interface class SubscriptionService {
-  /// Available plans, recommended first.
+  BillingMode get mode;
+
+  /// What the user has paid for, as far as the app knows.
+  ValueListenable<ProStatus> get status;
+
+  /// Connects to billing and brings [status] up to date. Never throws.
+  Future<void> start();
+
+  /// The plans on offer, recommended first. Throws if they cannot be loaded.
   Future<List<SubscriptionPlan>> loadPlans();
 
   Future<PurchaseOutcome> purchase(SubscriptionPlan plan);
 
   Future<PurchaseOutcome> restore();
+}
+
+/// Billing whose purchases are pretend, so the app can also undo them.
+abstract interface class SimulatedBilling {
+  Future<void> endSubscription();
 }
