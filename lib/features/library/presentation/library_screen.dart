@@ -7,9 +7,10 @@ import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/segmented_tabs.dart';
 import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
 import 'package:sakina_swipe/features/library/presentation/widgets/daily_routines_tab.dart';
+import 'package:sakina_swipe/features/library/presentation/widgets/prayers_tab.dart';
 import 'package:sakina_swipe/features/library/presentation/widgets/saved_cards_tab.dart';
 
-/// "Saved & Adhkar": bookmarks and the daily routines.
+/// "Saved & Adhkar": bookmarks, the daily routines and today's prayers.
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({super.key});
 
@@ -31,7 +32,7 @@ class LibraryScreen extends StatelessWidget {
 
   Widget _content(BuildContext context) {
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           leading: Center(
@@ -49,11 +50,11 @@ class LibraryScreen extends StatelessWidget {
             children: [
               Padding(
                 padding: AppSpacing.screen,
-                child: SegmentedTabs(labels: ['Saved Cards', 'Daily Routines']),
+                child: SegmentedTabs(labels: ['Saved', 'Routines', 'Prayers']),
               ),
               Expanded(
                 child: TabBarView(
-                  children: [SavedCardsTab(), DailyRoutinesTab()],
+                  children: [SavedCardsTab(), DailyRoutinesTab(), PrayersTab()],
                 ),
               ),
             ],

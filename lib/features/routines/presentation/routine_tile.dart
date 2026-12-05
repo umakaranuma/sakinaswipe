@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:sakina_swipe/core/theme/app_colors.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
@@ -6,7 +8,7 @@ import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/surface_card.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
 import 'package:sakina_swipe/features/routines/domain/routine_summary.dart';
-import 'package:sakina_swipe/features/routines/presentation/routine_player_screen.dart';
+import 'package:sakina_swipe/features/routines/presentation/open_routine.dart';
 
 /// A routine with today's progress and a button to start or resume it.
 class RoutineTile extends StatelessWidget {
@@ -18,17 +20,19 @@ class RoutineTile extends StatelessWidget {
     RoutineKind.morning => Icons.wb_sunny_outlined,
     RoutineKind.evening => Icons.nights_stay_outlined,
     RoutineKind.sleep => Icons.bedtime_outlined,
+    RoutineKind.afterPrayer => Icons.mosque_outlined,
   };
 
   String get _action {
-    if (summary.isComplete) return 'Review';
+    if (summary.isComplete) {
+      return summary.kind.repeatsThroughDay ? 'Again' : 'Review';
+    }
     return summary.isStarted ? 'Resume' : 'Start';
   }
 
   @override
   Widget build(BuildContext context) {
-    void open() =>
-        Navigator.of(context).push(RoutinePlayerScreen.route(summary.kind));
+    void open() => unawaited(openRoutine(context, summary.kind));
 
     return SurfaceCard(
       onTap: open,

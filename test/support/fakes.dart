@@ -5,7 +5,7 @@ import 'dart:ui';
 import 'package:sakina_swipe/features/audio/data/recitation_cache.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_player.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_scheduler.dart';
-import 'package:sakina_swipe/features/reminders/domain/reminder.dart';
+import 'package:sakina_swipe/features/reminders/domain/daily_notification.dart';
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
 
 class FakeRecitationPlayer implements RecitationPlayer {
@@ -50,8 +50,13 @@ class FakeRecitationPlayer implements RecitationPlayer {
 }
 
 class FakeRecitationCache implements RecitationCache {
+  static const fileSize = 200 * 1024;
+
   final evicted = <Uri>[];
   Exception? fetchError;
+
+  /// Sizes of the files that count as downloaded.
+  final stored = <Uri, int>{};
 
   /// When set, downloads wait until the test completes the matching entry.
   Map<Uri, Completer<String>>? pending;
@@ -60,26 +65,39 @@ class FakeRecitationCache implements RecitationCache {
   Future<String> fetch(Uri url) {
     if (fetchError case final error?) return Future.error(error);
     final waiting = pending;
-    if (waiting == null) return Future.value('/cache${url.path}');
-    return (waiting[url] = Completer<String>()).future;
+    if (waiting == null) {
+      stored[url] = fileSize;
+      return Future.value('/cache${url.path}');
+    }
+    return (waiting[url] = Completer<String>()).future.then((path) {
+      stored[url] = fileSize;
+      return path;
+    });
   }
 
   @override
-  Future<void> evict(Uri url) async => evicted.add(url);
+  Future<int?> sizeOf(Uri url) async => stored[url];
 
   @override
-  Future<void> clear() async {}
+  Future<void> evict(Uri url) async {
+    evicted.add(url);
+    stored.remove(url);
+  }
+
+  @override
+  Future<void> clear() async => stored.clear();
 }
 
 class FakeReminderScheduler implements ReminderScheduler {
   bool permissionGranted = true;
-  final applied = <Reminder>[];
+  final applied = <DailyNotification>[];
 
   @override
   Future<bool> requestPermission() async => permissionGranted;
 
   @override
-  Future<void> apply(Reminder reminder) async => applied.add(reminder);
+  Future<void> apply(DailyNotification notification) async =>
+      applied.add(notification);
 }
 
 class FakeShareGateway implements ShareGateway {

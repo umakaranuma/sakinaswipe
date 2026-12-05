@@ -20,6 +20,9 @@ abstract interface class RecitationCache {
   /// Throws [RecitationNotFoundException] if the server does not have it.
   Future<String> fetch(Uri url);
 
+  /// Size in bytes of the local copy of [url], or `null` if there is none.
+  Future<int?> sizeOf(Uri url);
+
   /// Forgets one file, e.g. because it turned out to be unplayable.
   Future<void> evict(Uri url);
 
@@ -60,6 +63,13 @@ class DiskRecitationCache implements RecitationCache {
       if (error.statusCode == 404) throw RecitationNotFoundException(url);
       rethrow;
     }
+  }
+
+  @override
+  Future<int?> sizeOf(Uri url) async {
+    final cached = await _manager.getFileFromCache(url.toString());
+    if (cached == null || !await cached.file.exists()) return null;
+    return cached.file.length();
   }
 
   @override

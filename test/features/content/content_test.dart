@@ -24,6 +24,17 @@ void main() {
       }
     });
 
+    test('orders every card of a routine that has a set sequence', () {
+      for (final routine in RoutineKind.values) {
+        if (routine.sequence.isEmpty) continue;
+        expect(
+          catalog.forRoutine(routine).map((card) => card.id),
+          routine.sequence,
+          reason: routine.name,
+        );
+      }
+    });
+
     test('marks exactly the cards that the recitation manifest builds', () {
       final manifest =
           jsonDecode(File('tool/recitations.json').readAsStringSync())

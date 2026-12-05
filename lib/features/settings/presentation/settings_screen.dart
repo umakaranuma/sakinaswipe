@@ -5,8 +5,9 @@ import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/core/widgets/surface_card.dart';
-import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
 import 'package:sakina_swipe/features/audio/domain/recitation_credit.dart';
+import 'package:sakina_swipe/features/audio/presentation/downloads_screen.dart';
+import 'package:sakina_swipe/features/prayers/presentation/manage_prayers_screen.dart';
 import 'package:sakina_swipe/features/reminders/domain/reminder.dart';
 import 'package:sakina_swipe/features/reminders/presentation/reminder_tile.dart';
 import 'package:sakina_swipe/features/settings/presentation/widgets/focus_picker.dart';
@@ -36,6 +37,15 @@ class SettingsScreen extends StatelessWidget {
             const TextSizeControl(),
             const SizedBox(height: AppSpacing.sm),
             const ReadingPreferences(),
+            const SectionHeader(title: 'Prayers'),
+            _group([
+              _row(
+                icon: Icons.mosque_outlined,
+                title: 'My prayer times',
+                onTap: () =>
+                    Navigator.of(context).push(ManagePrayersScreen.route()),
+              ),
+            ]),
             const SectionHeader(title: 'Daily reminders'),
             for (final slot in ReminderSlot.values)
               Padding(
@@ -58,9 +68,10 @@ class SettingsScreen extends StatelessWidget {
             const SectionHeader(title: 'Storage & about'),
             _group([
               _row(
-                icon: Icons.delete_outline,
-                title: 'Clear downloaded audio',
-                onTap: () => _clearAudio(context),
+                icon: Icons.download_for_offline_outlined,
+                title: 'Downloaded audio',
+                onTap: () =>
+                    Navigator.of(context).push(DownloadsScreen.route()),
               ),
               _row(
                 icon: Icons.info_outline,
@@ -105,11 +116,5 @@ class SettingsScreen extends StatelessWidget {
     final outcome = await context.read<SubscriptionService>().restore();
     if (!context.mounted) return;
     if (outcome.message case final message?) showMessage(context, message);
-  }
-
-  Future<void> _clearAudio(BuildContext context) async {
-    await context.read<RecitationController>().clearCache();
-    if (!context.mounted) return;
-    showMessage(context, 'Downloaded audio cleared.');
   }
 }

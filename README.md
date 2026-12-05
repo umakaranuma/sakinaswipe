@@ -44,7 +44,8 @@ the app**: anything inside an APK or IPA can be extracted.
 
 In the app, each recitation is downloaded on first play and then plays offline.
 A replaced recording is picked up about a week later, or immediately after
-*Settings > Clear downloaded audio*.
+*Settings > Downloaded audio*, which lists every recitation and can download or
+delete them.
 
 ### Where the current recordings come from
 
@@ -79,12 +80,13 @@ lib/
     content/        card model and the bundled library
     feed/           home screen and its filters
     reader/         swipe deck, card, counter, action bar
-    audio/          recitation playback and caching
+    audio/          recitation playback, caching and the downloads list
     bookmarks/      saved cards
     routines/       daily Adhkar sets and progress
     library/        "Saved & Adhkar" screen
+    prayers/        the user's prayer times, reminders and daily ticks
     share/          share image rendering and export
-    reminders/      local daily notifications
+    reminders/      local daily notifications (shared by prayers)
     onboarding/     first-run flow
     settings/       preferences
     subscription/   paywall and billing boundary
@@ -121,7 +123,11 @@ development starter set and need scholarly review before release.
 
 - Have someone who knows the texts listen to every recitation, the cut
   excerpts first (Al-Ikhlas, Al-Falaq, An-Nas, the travel dua).
-- Ten cards (seven Hadith, three Quran duas) have no recording yet.
+- Sixteen cards (seven Hadith, three Quran duas, six after-prayer Adhkar) have
+  no recording yet.
+- Prayer times are typed in by the user; nothing calculates them.
+- Reminders use inexact alarms, so Android may deliver them a few minutes late.
+- Content and feature ideas: [docs/ROADMAP.md](docs/ROADMAP.md).
 - A custom domain for audio; the r2.dev address is rate-limited.
 - Release signing key (release builds still use the debug key).
 - App icon and splash artwork.

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:sakina_swipe/core/utils/formats.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
@@ -49,8 +50,15 @@ class DailyProgressController extends ChangeNotifier {
   Future<void> reset(ContentCard card, RoutineKind? routine) =>
       _write(_key(card, routine), 0);
 
+  /// Starts every card of [routine] over.
+  Future<void> resetRoutine(RoutineKind routine) async {
+    for (final card in _catalog.forRoutine(routine)) {
+      await reset(card, routine);
+    }
+  }
+
   Map<String, int> get _todayCounts {
-    final today = _clock().toIso8601String().substring(0, 10);
+    final today = dayKey(_clock());
     if (today != _day) {
       _day = today;
       _counts = _repository.load(today);

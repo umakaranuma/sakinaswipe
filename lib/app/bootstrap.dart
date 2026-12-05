@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sakina_swipe/app/app_dependencies.dart';
 import 'package:sakina_swipe/core/config/app_config.dart';
+import 'package:sakina_swipe/features/audio/application/downloads_controller.dart';
 import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_cache.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_player.dart';
@@ -12,6 +13,8 @@ import 'package:sakina_swipe/features/audio/domain/recitation_source.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/data/bookmark_repository.dart';
 import 'package:sakina_swipe/features/content/data/card_repository.dart';
+import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
+import 'package:sakina_swipe/features/prayers/data/prayer_repository.dart';
 import 'package:sakina_swipe/features/reminders/application/reminders_controller.dart';
 import 'package:sakina_swipe/features/reminders/data/local_notification_scheduler.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_repository.dart';
@@ -29,15 +32,24 @@ Future<AppDependencies> bootstrap() async {
 
   final preferences = await SharedPreferences.getInstance();
   final catalog = await AssetCardRepository().loadCatalog();
+  final scheduler = LocalNotificationScheduler();
   final reminders = RemindersController(
     repository: ReminderRepository(preferences),
-    scheduler: LocalNotificationScheduler(),
+    scheduler: scheduler,
+  );
+  final prayers = PrayersController(
+    repository: PrayerRepository(preferences),
+    scheduler: scheduler,
   );
   // Must not delay or block the first frame.
-  unawaited(
-    reminders.reschedule().onError<Exception>(
-      (error, _) => debugPrint('Could not reschedule reminders: $error'),
-    ),
+  unawaited(_reschedule(reminders, prayers));
+
+  final recitationCache = DiskRecitationCache();
+  const recitationSource = RecitationSource(cdnBaseUrl: AppConfig.audioBaseUrl);
+  final recitation = RecitationController(
+    player: JustAudioRecitationPlayer(),
+    cache: recitationCache,
+    source: recitationSource,
   );
 
   return AppDependencies(
@@ -48,15 +60,30 @@ Future<AppDependencies> bootstrap() async {
       repository: DailyProgressRepository(preferences),
       catalog: catalog,
     ),
-    recitation: RecitationController(
-      player: JustAudioRecitationPlayer(),
-      cache: DiskRecitationCache(),
-      source: const RecitationSource(cdnBaseUrl: AppConfig.audioBaseUrl),
+    recitation: recitation,
+    downloads: DownloadsController(
+      catalog: catalog,
+      cache: recitationCache,
+      source: recitationSource,
+      playback: recitation,
     ),
     reminders: reminders,
+    prayers: prayers,
     shareGateway: const PlatformShareGateway(),
     subscriptions: const PlaceholderSubscriptionService(),
   );
+}
+
+Future<void> _reschedule(
+  RemindersController reminders,
+  PrayersController prayers,
+) async {
+  try {
+    await reminders.reschedule();
+    await prayers.reschedule();
+  } on Exception catch (error) {
+    debugPrint('Could not reschedule reminders: $error');
+  }
 }
 
 /// Adds bundled and downloaded assets to Settings > Licences.

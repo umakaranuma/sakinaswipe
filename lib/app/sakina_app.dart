@@ -24,6 +24,8 @@ class SakinaApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.dailyProgress),
         ChangeNotifierProvider.value(value: dependencies.recitation),
         ChangeNotifierProvider.value(value: dependencies.reminders),
+        ChangeNotifierProvider.value(value: dependencies.downloads),
+        ChangeNotifierProvider.value(value: dependencies.prayers),
       ],
       child: MaterialApp(
         title: AppConfig.appName,

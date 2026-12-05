@@ -27,14 +27,14 @@ class RemindersController extends ChangeNotifier {
     _reminders[reminder.slot] = reminder;
     notifyListeners();
     await _repository.save(reminder);
-    await _scheduler.apply(reminder);
+    await _scheduler.apply(reminder.notification);
     return true;
   }
 
   /// Re-registers enabled reminders, e.g. after the time zone changed.
   Future<void> reschedule() async {
     for (final reminder in _reminders.values) {
-      if (reminder.isEnabled) await _scheduler.apply(reminder);
+      if (reminder.isEnabled) await _scheduler.apply(reminder.notification);
     }
   }
 }

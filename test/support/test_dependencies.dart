@@ -2,12 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:sakina_swipe/app/app_dependencies.dart';
+import 'package:sakina_swipe/features/audio/application/downloads_controller.dart';
 import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
 import 'package:sakina_swipe/features/audio/domain/recitation_source.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/data/bookmark_repository.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
+import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
+import 'package:sakina_swipe/features/prayers/data/prayer_repository.dart';
 import 'package:sakina_swipe/features/reminders/application/reminders_controller.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_repository.dart';
 import 'package:sakina_swipe/features/routines/application/daily_progress_controller.dart';
@@ -37,6 +40,13 @@ Future<SharedPreferences> emptyPreferences() {
 Future<AppDependencies> testDependencies() async {
   final preferences = await emptyPreferences();
   final catalog = loadBundledCatalog();
+  final cache = FakeRecitationCache();
+  const source = RecitationSource(cdnBaseUrl: 'https://cdn.test');
+  final recitation = RecitationController(
+    player: FakeRecitationPlayer(),
+    cache: cache,
+    source: source,
+  );
 
   return AppDependencies(
     catalog: catalog,
@@ -47,10 +57,17 @@ Future<AppDependencies> testDependencies() async {
       catalog: catalog,
       clock: () => DateTime(2026, 1, 15, 8),
     ),
-    recitation: RecitationController(
-      player: FakeRecitationPlayer(),
-      cache: FakeRecitationCache(),
-      source: const RecitationSource(cdnBaseUrl: ''),
+    recitation: recitation,
+    downloads: DownloadsController(
+      catalog: catalog,
+      cache: cache,
+      source: source,
+      playback: recitation,
+    ),
+    prayers: PrayersController(
+      repository: PrayerRepository(preferences),
+      scheduler: FakeReminderScheduler(),
+      clock: () => DateTime(2026, 1, 15, 8),
     ),
     reminders: RemindersController(
       repository: ReminderRepository(preferences),

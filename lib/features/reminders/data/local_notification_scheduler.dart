@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_scheduler.dart';
-import 'package:sakina_swipe/features/reminders/domain/reminder.dart';
+import 'package:sakina_swipe/features/reminders/domain/daily_notification.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -15,7 +15,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
     android: AndroidNotificationDetails(
       'daily_reminders',
       'Daily reminders',
-      channelDescription: 'Gentle morning and evening Adhkar prompts',
+      channelDescription: 'Gentle prayer and Adhkar prompts',
     ),
     iOS: DarwinNotificationDetails(),
   );
@@ -43,11 +43,11 @@ class LocalNotificationScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> apply(Reminder reminder) async {
+  Future<void> apply(DailyNotification notification) async {
     await _ready;
 
-    final Reminder(:slot, :time, :isEnabled) = reminder;
-    await _plugin.cancel(id: slot.index);
+    final DailyNotification(:id, :time, :isEnabled) = notification;
+    await _plugin.cancel(id: id);
     if (!isEnabled) return;
 
     final now = tz.TZDateTime.now(tz.local);
@@ -62,9 +62,9 @@ class LocalNotificationScheduler implements ReminderScheduler {
     if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
 
     await _plugin.zonedSchedule(
-      id: slot.index,
-      title: slot.title,
-      body: slot.message,
+      id: id,
+      title: notification.title,
+      body: notification.body,
       scheduledDate: next,
       notificationDetails: _details,
       // Inexact delivery needs no special "exact alarm" permission.

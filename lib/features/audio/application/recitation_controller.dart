@@ -45,6 +45,10 @@ class RecitationController extends ChangeNotifier {
   PlaybackStatus statusOf(ContentCard card) =>
       card.id == _cardId ? _status : PlaybackStatus.idle;
 
+  /// The card being heard right now, if any.
+  String? get playingCardId =>
+      _status == PlaybackStatus.playing ? _cardId : null;
+
   /// Time left for [card] while it is loaded, otherwise `null`.
   Duration? remainingOf(ContentCard card) {
     final duration = _duration;
@@ -75,12 +79,6 @@ class RecitationController extends ChangeNotifier {
     if (_cardId == null) return;
     _reset();
     await _player.stop();
-  }
-
-  /// Deletes every downloaded recitation.
-  Future<void> clearCache() async {
-    await stop();
-    await _cache.clear();
   }
 
   Future<PlayResult> _start(ContentCard card) async {

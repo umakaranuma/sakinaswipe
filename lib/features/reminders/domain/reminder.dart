@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sakina_swipe/features/reminders/domain/daily_notification.dart';
 
 /// The daily reminders a user can switch on.
 enum ReminderSlot {
@@ -13,6 +14,12 @@ enum ReminderSlot {
     message: 'A quiet moment before the day closes.',
     icon: Icons.nightlight_outlined,
     defaultTime: TimeOfDay(hour: 18, minute: 0),
+  ),
+  sleep(
+    title: 'Before Sleep',
+    message: 'Close your day with remembrance.',
+    icon: Icons.bedtime_outlined,
+    defaultTime: TimeOfDay(hour: 21, minute: 30),
   );
 
   const ReminderSlot({
@@ -39,6 +46,14 @@ class Reminder {
   final ReminderSlot slot;
   final TimeOfDay time;
   final bool isEnabled;
+
+  DailyNotification get notification => DailyNotification(
+    id: slot.index,
+    title: slot.title,
+    body: slot.message,
+    time: time,
+    isEnabled: isEnabled,
+  );
 
   Reminder copyWith({TimeOfDay? time, bool? isEnabled}) => Reminder(
     slot: slot,

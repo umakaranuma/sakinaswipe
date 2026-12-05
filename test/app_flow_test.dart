@@ -126,9 +126,99 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Clear downloaded audio'), 300);
-    await tester.tap(find.text('Clear downloaded audio'));
+  });
+
+  testWidgets('settings lists downloads, and can delete them', (tester) async {
+    await launch(tester);
+    final total = dependencies.downloads.available.length;
+    expect(total, greaterThan(0));
+
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Downloaded audio cleared.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Downloaded audio'), 300);
+    await tester.tap(find.text('Downloaded audio'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 of $total recitations'), findsOneWidget);
+
+    // Tall enough to keep the summary and the first rows on screen together.
+    tester.view.physicalSize = const Size(360, 900);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Download').first);
+    await tester.pumpAndSettle();
+    expect(find.text('1 of $total recitations'), findsOneWidget);
+    expect(find.textContaining('200 KB'), findsWidgets);
+
+    await tester.tap(find.byTooltip('Delete all downloads'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete all'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 of $total recitations'), findsOneWidget);
+  });
+
+  testWidgets('prayers can be ticked off, and one of your own added', (
+    tester,
+  ) async {
+    await launch(tester);
+    await tester.tap(find.byTooltip('Saved & Adhkar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Prayers'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 of 5 prayed'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Mark Dhuhr as prayed'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 5 prayed'), findsOneWidget);
+
+    final list = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Customise my prayers'),
+      200,
+      scrollable: list,
+    );
+    await tester.tap(find.text('Customise my prayers'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Add your own'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Add your own'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Ishraq');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(dependencies.prayers.tracked, hasLength(6));
+    expect(find.text('Ishraq'), findsOneWidget);
+  });
+
+  testWidgets('a finished After Prayer routine starts over', (tester) async {
+    await launch(tester);
+    final progress = dependencies.dailyProgress;
+    for (final card in dependencies.catalog.forRoutine(
+      RoutineKind.afterPrayer,
+    )) {
+      for (var i = 0; i < card.repeatCount; i++) {
+        await progress.increment(card, RoutineKind.afterPrayer);
+      }
+    }
+
+    await tester.tap(find.byTooltip('Saved & Adhkar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Routines'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Again'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Again'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Again'));
+    await tester.pumpAndSettle();
+
+    expect(progress.summaryOf(RoutineKind.afterPrayer).completedCount, 0);
   });
 }

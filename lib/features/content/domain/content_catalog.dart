@@ -19,8 +19,15 @@ class ContentCatalog {
     for (final id in ids) ?_byId[id],
   ];
 
-  List<ContentCard> forRoutine(RoutineKind routine) => [
-    for (final card in cards)
-      if (card.routines.contains(routine)) card,
-  ];
+  /// The cards of [routine], in the order they are recited.
+  List<ContentCard> forRoutine(RoutineKind routine) {
+    final members = [
+      for (final card in cards)
+        if (card.routines.contains(routine)) card,
+    ];
+    if (routine.sequence.isEmpty) return members;
+
+    int placeOf(ContentCard card) => routine.sequence.indexOf(card.id);
+    return members..sort((a, b) => placeOf(a).compareTo(placeOf(b)));
+  }
 }
