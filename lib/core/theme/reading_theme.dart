@@ -6,6 +6,7 @@ enum ReadingTheme {
   parchment(
     label: 'Parchment',
     background: AppColors.surfaceCard,
+    backgroundEnd: Color(0xFFFBF8F0),
     text: AppColors.onSurface,
     mutedText: AppColors.onSurfaceVariant,
     accent: AppColors.secondary,
@@ -15,6 +16,7 @@ enum ReadingTheme {
   emeraldNight(
     label: 'Emerald Night',
     background: AppColors.primary,
+    backgroundEnd: Color(0xFF0F2A1F),
     text: Color(0xFFF7F5EF),
     mutedText: Color(0xFFBFD1C6),
     accent: Color(0xFFD9B872),
@@ -24,6 +26,7 @@ enum ReadingTheme {
   warmSand(
     label: 'Warm Sand',
     background: AppColors.secondaryContainer,
+    backgroundEnd: Color(0xFFEFE1C4),
     text: Color(0xFF3B2F1B),
     mutedText: Color(0xFF75654A),
     accent: Color(0xFF9A7430),
@@ -34,6 +37,7 @@ enum ReadingTheme {
   const ReadingTheme({
     required this.label,
     required this.background,
+    required this.backgroundEnd,
     required this.text,
     required this.mutedText,
     required this.accent,
@@ -43,9 +47,18 @@ enum ReadingTheme {
 
   final String label;
   final Color background;
+
+  /// The colour [background] fades into on large surfaces.
+  final Color backgroundEnd;
   final Color text;
   final Color mutedText;
   final Color accent;
   final Color tagBackground;
   final Color border;
+
+  Gradient get gradient => LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [background, backgroundEnd],
+  );
 }

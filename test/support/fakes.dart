@@ -103,11 +103,29 @@ class FakeReminderScheduler implements ReminderScheduler {
 class FakeShareGateway implements ShareGateway {
   final copied = <String>[];
 
-  @override
-  Future<void> shareImage(Uint8List png, {required Rect origin}) async {}
+  /// Names of the images shared and saved.
+  final shared = <String>[];
+  final saved = <String>[];
+  final sharedTexts = <String>[];
+  bool storageGranted = true;
 
   @override
-  Future<bool> saveImage(Uint8List png) async => true;
+  Future<void> shareImage(
+    Uint8List png, {
+    required String name,
+    required Rect origin,
+  }) async => shared.add(name);
+
+  @override
+  Future<void> shareText(String text, {required Rect origin}) async =>
+      sharedTexts.add(text);
+
+  @override
+  Future<String?> saveImage(Uint8List png, {required String name}) async {
+    if (!storageGranted) return null;
+    saved.add(name);
+    return 'Downloads/Sakina Swipe';
+  }
 
   @override
   Future<void> copyText(String text) async => copied.add(text);

@@ -8,11 +8,13 @@ class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     required this.label,
     required this.onPressed,
+    this.icon,
     this.isBusy = false,
     super.key,
   });
 
   final String label;
+  final IconData? icon;
   final VoidCallback? onPressed;
   final bool isBusy;
 
@@ -32,7 +34,14 @@ class PrimaryButton extends StatelessWidget {
                 dimension: 20,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : Text(label),
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: AppSpacing.xs,
+                children: [
+                  if (icon != null) Icon(icon, size: 20),
+                  Flexible(child: Text(label, textAlign: TextAlign.center)),
+                ],
+              ),
       ),
     );
   }

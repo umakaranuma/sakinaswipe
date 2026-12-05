@@ -14,7 +14,7 @@ class CardDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(card.title)),
+      appBar: AppBar(title: Text(card.type.label)),
       body: SafeArea(child: CardDeck(cards: [card])),
     );
   }

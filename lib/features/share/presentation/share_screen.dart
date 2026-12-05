@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:sakina_swipe/core/theme/app_colors.dart';
+import 'package:sakina_swipe/core/config/app_config.dart';
+import 'package:sakina_swipe/core/theme/app_shadows.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/reading_theme.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
@@ -18,7 +19,9 @@ import 'package:sakina_swipe/features/share/data/share_gateway.dart';
 import 'package:sakina_swipe/features/share/presentation/widgets/share_canvas.dart';
 import 'package:sakina_swipe/features/share/presentation/widgets/share_target_button.dart';
 
-/// Renders a card as an image and sends it elsewhere.
+enum _Export { shareImage, download, shareText, copyText }
+
+/// Renders a card as a watermarked image, to share or keep.
 class ShareScreen extends StatefulWidget {
   const ShareScreen({required this.card, super.key});
 
@@ -50,9 +53,20 @@ class _ShareScreenState extends State<ShareScreen> {
         context.read<DailyProgressController>().now,
       )?.title ??
       widget.card.type.label;
-  bool _isBusy = false;
+
+  /// The export in progress, if any.
+  _Export? _running;
 
   ShareGateway get _gateway => context.read<ShareGateway>();
+
+  /// A new name for every export, so downloads never overwrite each other.
+  String get _fileName =>
+      'sakina_${widget.card.id}_${DateTime.now().millisecondsSinceEpoch}';
+
+  Rect get _origin {
+    final box = context.findRenderObject()! as RenderBox;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
 
   Future<Uint8List> _renderPng() async {
     final boundary =
@@ -66,47 +80,55 @@ class _ShareScreenState extends State<ShareScreen> {
     }
   }
 
-  Future<void> _share() => _guard(() async {
-    final box = context.findRenderObject()! as RenderBox;
-    final origin = box.localToGlobal(Offset.zero) & box.size;
+  Future<void> _shareImage() => _guard(_Export.shareImage, () async {
     final gateway = _gateway;
-    await gateway.shareImage(await _renderPng(), origin: origin);
+    final origin = _origin;
+    final name = _fileName;
+    await gateway.shareImage(await _renderPng(), name: name, origin: origin);
   });
 
-  Future<void> _save() => _guard(() async {
+  Future<void> _download() => _guard(_Export.download, () async {
     final gateway = _gateway;
-    final saved = await gateway.saveImage(await _renderPng());
+    final name = _fileName;
+    final place = await gateway.saveImage(await _renderPng(), name: name);
     if (!mounted) return;
     showMessage(
       context,
-      saved ? 'Saved to your photos.' : 'Allow photo access to save images.',
+      place == null
+          ? 'Allow storage access to save images.'
+          : 'Saved to $place.',
     );
   });
 
-  Future<void> _copy() => _guard(() async {
+  Future<void> _shareText() => _guard(_Export.shareText, () async {
+    await _gateway.shareText(
+      '${widget.card.shareText}\n\nShared from ${AppConfig.appName}',
+      origin: _origin,
+    );
+  });
+
+  Future<void> _copyText() => _guard(_Export.copyText, () async {
     await _gateway.copyText(widget.card.shareText);
     if (!mounted) return;
     showMessage(context, 'Copied.');
   });
 
   /// Runs one export at a time and reports failures.
-  Future<void> _guard(Future<void> Function() action) async {
-    if (_isBusy) return;
-    setState(() => _isBusy = true);
+  Future<void> _guard(_Export export, Future<void> Function() action) async {
+    if (_running != null) return;
+    setState(() => _running = export);
     try {
       await action();
     } on Exception catch (error) {
-      debugPrint('Sharing ${widget.card.id} failed: $error');
-      if (mounted) showMessage(context, 'Sharing failed. Please try again.');
+      debugPrint('Export of ${widget.card.id} failed: $error');
+      if (mounted) showMessage(context, 'That did not work. Please try again.');
     } finally {
-      if (mounted) setState(() => _isBusy = false);
+      if (mounted) setState(() => _running = null);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsController>().settings;
-
     return Scaffold(
       appBar: AppBar(
         leading: Center(
@@ -124,39 +146,20 @@ class _ShareScreenState extends State<ShareScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
+            spacing: AppSpacing.sm,
             children: [
               ReadingThemePicker(
                 selected: _theme,
                 onSelected: (theme) => setState(() => _theme = theme),
               ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.outlineVariant),
-                        borderRadius: AppRadius.lg,
-                      ),
-                      position: DecorationPosition.foreground,
-                      child: ClipRRect(
-                        borderRadius: AppRadius.lg,
-                        child: RepaintBoundary(
-                          key: _canvasKey,
-                          child: ShareCanvas(
-                            card: widget.card,
-                            heading: _heading,
-                            settings: settings,
-                            theme: _theme,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              Expanded(child: _preview),
+              PrimaryButton(
+                label: 'Share Image',
+                icon: Icons.ios_share,
+                isBusy: _running == _Export.shareImage,
+                onPressed: _shareImage,
               ),
-              _targets,
+              _secondaryActions,
             ],
           ),
         ),
@@ -164,31 +167,68 @@ class _ShareScreenState extends State<ShareScreen> {
     );
   }
 
-  Widget get _targets {
-    Widget target(
+  /// Exactly what will be exported, scaled to fit.
+  Widget get _preview {
+    final settings = context.watch<SettingsController>().settings;
+
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            borderRadius: AppRadius.lg,
+            boxShadow: AppShadows.raised,
+          ),
+          child: ClipRRect(
+            borderRadius: AppRadius.lg,
+            child: RepaintBoundary(
+              key: _canvasKey,
+              child: ShareCanvas(
+                card: widget.card,
+                heading: _heading,
+                settings: settings,
+                theme: _theme,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget get _secondaryActions {
+    Widget action(
+      _Export export,
       IconData icon,
       String label,
-      Future<void> Function() action, {
-      bool isPrimary = false,
-    }) {
+      VoidCallback onTap,
+    ) {
       return Expanded(
         child: ShareTargetButton(
           icon: icon,
           label: label,
-          isPrimary: isPrimary,
-          onTap: _isBusy ? null : action,
+          isBusy: _running == export,
+          onTap: _running == null ? onTap : null,
         ),
       );
     }
 
-    // WhatsApp and Instagram are reached through the system share sheet.
     return Row(
       spacing: AppSpacing.xs,
       children: [
-        target(Icons.chat_outlined, 'WhatsApp', _share, isPrimary: true),
-        target(Icons.photo_camera_outlined, 'Instagram', _share),
-        target(Icons.download_outlined, 'Save Image', _save),
-        target(Icons.copy_outlined, 'Copy Text', _copy),
+        action(
+          _Export.download,
+          Icons.download_outlined,
+          'Download',
+          _download,
+        ),
+        action(
+          _Export.shareText,
+          Icons.send_outlined,
+          'Share Text',
+          _shareText,
+        ),
+        action(_Export.copyText, Icons.copy_outlined, 'Copy Text', _copyText),
       ],
     );
   }

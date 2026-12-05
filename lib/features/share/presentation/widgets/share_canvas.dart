@@ -3,6 +3,7 @@ import 'package:sakina_swipe/core/config/app_config.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/theme/reading_theme.dart';
+import 'package:sakina_swipe/core/widgets/brand_mark.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
 import 'package:sakina_swipe/features/reader/presentation/widgets/remembrance_text.dart';
 import 'package:sakina_swipe/features/settings/domain/app_settings.dart';
@@ -30,54 +31,96 @@ class ShareCanvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final footerStyle = AppTypography.bodySm.copyWith(color: theme.mutedText);
-
     return MediaQuery.withNoTextScaling(
       child: Container(
         width: width,
         constraints: const BoxConstraints(minHeight: minHeight),
-        color: theme.background,
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        decoration: BoxDecoration(gradient: theme.gradient),
+        child: Stack(
           children: [
-            Row(
-              spacing: AppSpacing.xs,
-              children: [
-                Container(width: 20, height: 2, color: theme.accent),
-                Text(heading, style: footerStyle),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-              child: RemembranceText(
-                card: card,
-                // The user's font size is for reading, not for the artwork.
-                settings: settings.copyWith(textScale: 1),
-                theme: theme,
-                showTransliteration: false,
-                translationAlign: TextAlign.center,
+            Positioned.fill(
+              child: Center(
+                child: BrandWatermark(size: 260, color: theme.accent),
               ),
             ),
-            Column(
-              spacing: AppSpacing.sm,
-              children: [
-                Divider(color: theme.border),
-                Row(
-                  children: [
-                    Expanded(child: Text(card.reference, style: footerStyle)),
-                    Text(
-                      AppConfig.appName,
-                      style: AppTypography.labelSm.copyWith(color: theme.text),
-                    ),
-                  ],
-                ),
-              ],
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: _content,
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget get _content {
+    final mutedStyle = AppTypography.bodySm.copyWith(color: theme.mutedText);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: minHeight - 2 * AppSpacing.xl,
+        minWidth: double.infinity,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: AppSpacing.xs,
+            children: [
+              Container(width: 20, height: 2, color: theme.accent),
+              Text(heading, style: mutedStyle),
+              Container(width: 20, height: 2, color: theme.accent),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: RemembranceText(
+              card: card,
+              // The user's font size is for reading, not for the artwork.
+              settings: settings.copyWith(textScale: 1),
+              theme: theme,
+              showTransliteration: false,
+              translationAlign: TextAlign.center,
+            ),
+          ),
+          Column(
+            spacing: AppSpacing.sm,
+            children: [
+              Text(
+                card.reference,
+                textAlign: TextAlign.center,
+                style: mutedStyle,
+              ),
+              Divider(color: theme.border),
+              _signature,
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The visible watermark: who the image came from.
+  Widget get _signature => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    spacing: AppSpacing.xs,
+    children: [
+      BrandMark(size: 28, color: theme.background, background: theme.accent),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            AppConfig.appName,
+            style: AppTypography.labelLg.copyWith(color: theme.text),
+          ),
+          Text(
+            AppConfig.tagline,
+            style: AppTypography.labelSm.copyWith(color: theme.mutedText),
+          ),
+        ],
+      ),
+    ],
+  );
 }

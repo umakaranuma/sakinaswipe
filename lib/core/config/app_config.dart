@@ -4,6 +4,7 @@
 /// app. Secret keys stay in the developer's `.env`.
 abstract final class AppConfig {
   static const appName = 'Sakina Swipe';
+  static const tagline = 'Daily Duas & Adhkar';
 
   /// Public base URL of the R2 bucket that hosts recitation MP3s (never the
   /// private S3 endpoint). This is the rate-limited r2.dev development address;

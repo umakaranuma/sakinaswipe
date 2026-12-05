@@ -17,5 +17,6 @@ abstract final class AppRadius {
   static const sm = BorderRadius.all(Radius.circular(8));
   static const md = BorderRadius.all(Radius.circular(14));
   static const lg = BorderRadius.all(Radius.circular(22));
+  static const xl = BorderRadius.all(Radius.circular(28));
   static const pill = BorderRadius.all(Radius.circular(999));
 }

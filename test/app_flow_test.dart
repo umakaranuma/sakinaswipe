@@ -7,6 +7,7 @@ import 'package:sakina_swipe/app/sakina_app.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
 import 'package:sakina_swipe/features/reader/presentation/card_detail_screen.dart';
 
+import 'support/fakes.dart';
 import 'support/test_dependencies.dart';
 
 void main() {
@@ -110,6 +111,46 @@ void main() {
 
     expect(find.textContaining('1 of '), findsOneWidget);
     expect(find.textContaining(RegExp(r'^2 / ')), findsOneWidget);
+  });
+
+  testWidgets('a card can be shared and downloaded', (tester) async {
+    await launch(tester);
+    final gateway = dependencies.shareGateway as FakeShareGateway;
+    final card = dependencies.catalog.cards.first;
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+
+    /// Rendering the PNG is real asynchronous work.
+    Future<void> export(String label) async {
+      await tester.runAsync(() async {
+        await tester.tap(find.text(label));
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      });
+      await tester.pumpAndSettle();
+    }
+
+    await export('Download');
+    expect(find.text('Saved to Downloads/Sakina Swipe.'), findsOneWidget);
+    expect(gateway.saved.single, startsWith('sakina_${card.id}_'));
+    // The message briefly covers the buttons.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    await export('Share Image');
+    expect(gateway.shared.single, startsWith('sakina_${card.id}_'));
+
+    await export('Share Text');
+    expect(gateway.sharedTexts.single, contains(card.reference));
+    expect(gateway.sharedTexts.single, endsWith('Shared from Sakina Swipe'));
+  });
+
+  testWidgets('the home header leads to today\'s prayers', (tester) async {
+    await launch(tester);
+
+    await tester.tap(find.textContaining('Next: Dhuhr'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 of 5 prayed'), findsOneWidget);
   });
 
   testWidgets('share screen and settings fit a small phone', (tester) async {

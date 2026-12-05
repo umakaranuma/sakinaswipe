@@ -4,34 +4,36 @@ import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/widgets/surface_card.dart';
 
+/// Secondary export action: an icon over a short label.
 class ShareTargetButton extends StatelessWidget {
   const ShareTargetButton({
     required this.icon,
     required this.label,
     required this.onTap,
-    this.isPrimary = false,
+    this.isBusy = false,
     super.key,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
-  final bool isPrimary;
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = isPrimary ? AppColors.onPrimary : AppColors.onSurface;
-
     return SurfaceCard(
       onTap: onTap,
-      color: isPrimary ? AppColors.primary : AppColors.surfaceCard,
-      borderColor: isPrimary ? AppColors.primary : AppColors.outlineVariant,
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Column(
         spacing: AppSpacing.xxs,
         children: [
-          Icon(icon, size: 22, color: foreground),
-          Text(label, style: AppTypography.labelSm.copyWith(color: foreground)),
+          SizedBox.square(
+            dimension: 22,
+            child: isBusy
+                ? const CircularProgressIndicator(strokeWidth: 2)
+                : Icon(icon, size: 22, color: AppColors.primary),
+          ),
+          Text(label, style: AppTypography.labelSm),
         ],
       ),
     );

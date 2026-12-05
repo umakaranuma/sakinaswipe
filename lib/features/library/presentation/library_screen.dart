@@ -10,12 +10,25 @@ import 'package:sakina_swipe/features/library/presentation/widgets/daily_routine
 import 'package:sakina_swipe/features/library/presentation/widgets/prayers_tab.dart';
 import 'package:sakina_swipe/features/library/presentation/widgets/saved_cards_tab.dart';
 
+/// The pages of the library, in tab order.
+enum LibraryTab {
+  saved('Saved'),
+  routines('Routines'),
+  prayers('Prayers');
+
+  const LibraryTab(this.label);
+
+  final String label;
+}
+
 /// "Saved & Adhkar": bookmarks, the daily routines and today's prayers.
 class LibraryScreen extends StatelessWidget {
-  const LibraryScreen({super.key});
+  const LibraryScreen({this.initialTab = LibraryTab.saved, super.key});
 
-  static Route<void> route() =>
-      MaterialPageRoute(builder: (_) => const LibraryScreen());
+  static Route<void> route({LibraryTab tab = LibraryTab.saved}) =>
+      MaterialPageRoute(builder: (_) => LibraryScreen(initialTab: tab));
+
+  final LibraryTab initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +45,8 @@ class LibraryScreen extends StatelessWidget {
 
   Widget _content(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: LibraryTab.values.length,
+      initialIndex: initialTab.index,
       child: Scaffold(
         appBar: AppBar(
           leading: Center(
@@ -45,14 +59,16 @@ class LibraryScreen extends StatelessWidget {
           ),
           title: const Text('Saved & Adhkar'),
         ),
-        body: const SafeArea(
+        body: SafeArea(
           child: Column(
             children: [
               Padding(
                 padding: AppSpacing.screen,
-                child: SegmentedTabs(labels: ['Saved', 'Routines', 'Prayers']),
+                child: SegmentedTabs(
+                  labels: [for (final tab in LibraryTab.values) tab.label],
+                ),
               ),
-              Expanded(
+              const Expanded(
                 child: TabBarView(
                   children: [SavedCardsTab(), DailyRoutinesTab(), PrayersTab()],
                 ),

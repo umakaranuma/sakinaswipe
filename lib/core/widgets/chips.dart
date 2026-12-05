@@ -9,10 +9,12 @@ class FilterPill extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.icon,
     super.key,
   });
 
   final String label;
+  final IconData? icon;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -36,18 +38,30 @@ class FilterPill extends StatelessWidget {
               horizontal: AppSpacing.md,
               vertical: AppSpacing.xs,
             ),
-            child: Text(
-              label,
-              style: AppTypography.labelLg.copyWith(
-                fontSize: 13,
-                color: isSelected ? AppColors.onPrimary : AppColors.onSurface,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xxs + 2,
+              children: [
+                if (icon != null) Icon(icon, size: 15, color: _foreground),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: AppTypography.labelLg.copyWith(
+                      fontSize: 13,
+                      color: _foreground,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+
+  Color get _foreground =>
+      isSelected ? AppColors.onPrimary : AppColors.onSurface;
 }
 
 /// Small, non-interactive label such as "Popular" or a source reference.

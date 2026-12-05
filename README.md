@@ -62,6 +62,13 @@ python tool/fetch_recitations.py path/to/folder
 python tool/r2_audio.py upload path/to/folder
 ```
 
+## Sharing and downloads
+
+The share screen renders a card as a 1080 px wide PNG with the app's watermark.
+*Share Image* hands it to the system share sheet (`share_plus`). *Download*
+writes it to `Download/Sakina Swipe` on Android, through the app's own platform
+channel (`DownloadsChannel.kt`), and to Photos on iOS.
+
 ## Check
 
 ```
