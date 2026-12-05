@@ -223,6 +223,7 @@ development starter set and need scholarly review before release.
 - Prayer times are typed in by the user; nothing calculates them.
 - Reminders use inexact alarms, so Android may deliver them a few minutes late.
 - Content and feature ideas: [docs/ROADMAP.md](docs/ROADMAP.md).
+- Names, store listing and Play Console steps: [docs/PLAY_STORE.md](docs/PLAY_STORE.md).
 - A custom domain for audio; the r2.dev address is rate-limited.
 - Release signing key (release builds still use the debug key).
 - Confirm you own the logo, or have the right to use it as a trade mark.

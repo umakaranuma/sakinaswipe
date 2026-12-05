@@ -212,7 +212,7 @@ def main():
     android(shapes, data)
     ios(shapes)
     dart(shapes)
-    render(shapes, 512, IOS_FILL).convert("RGB").save(MASTER.parent / "play_store_512.png", optimize=True)
+    render(shapes, 512, IOS_FILL).convert("RGBA").save(MASTER.parent / "play_store_512.png", optimize=True)
     print("Icons written.")
 
 
