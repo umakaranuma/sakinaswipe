@@ -12,6 +12,7 @@ import 'package:sakina_swipe/features/settings/domain/app_settings.dart';
 class ShareCanvas extends StatelessWidget {
   const ShareCanvas({
     required this.card,
+    required this.heading,
     required this.settings,
     required this.theme,
     super.key,
@@ -21,6 +22,9 @@ class ShareCanvas extends StatelessWidget {
   static const minHeight = 450.0;
 
   final ContentCard card;
+
+  /// Small label above the text, e.g. "Evening Adhkar".
+  final String heading;
   final AppSettings settings;
   final ReadingTheme theme;
 
@@ -42,10 +46,7 @@ class ShareCanvas extends StatelessWidget {
               spacing: AppSpacing.xs,
               children: [
                 Container(width: 20, height: 2, color: theme.accent),
-                Text(
-                  card.routines.firstOrNull?.title ?? card.type.label,
-                  style: footerStyle,
-                ),
+                Text(heading, style: footerStyle),
               ],
             ),
             Padding(

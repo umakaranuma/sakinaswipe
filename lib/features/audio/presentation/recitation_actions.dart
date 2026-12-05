@@ -13,7 +13,7 @@ Future<void> toggleRecitation(BuildContext context, ContentCard card) async {
     case PlayResult.ok:
       return;
     case PlayResult.unavailable:
-      showMessage(context, 'Audio recitations are coming soon.');
+      showMessage(context, 'This recitation is not available yet.');
     case PlayResult.failed:
       showMessage(context, 'Could not play audio. Check your connection.');
   }

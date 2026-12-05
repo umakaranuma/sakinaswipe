@@ -23,6 +23,7 @@ class ListenButton extends StatelessWidget {
 
     return PillButton(
       icon: icon,
+      isBusy: audio.statusOf(card) == PlaybackStatus.loading,
       label: remaining == null ? verb : '$verb · ${_format(remaining)}',
       onPressed: () => toggleRecitation(context, card),
     );

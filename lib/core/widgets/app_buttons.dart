@@ -83,6 +83,7 @@ class PillButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isTonal = false,
+    this.isBusy = false,
     super.key,
   });
 
@@ -90,6 +91,9 @@ class PillButton extends StatelessWidget {
   final IconData? icon;
   final VoidCallback? onPressed;
   final bool isTonal;
+
+  /// Shows a spinner in place of the icon; the button stays tappable.
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +112,16 @@ class PillButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
+          if (isBusy) ...[
+            const SizedBox.square(
+              dimension: 14,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.onPrimary,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+          ] else if (icon != null) ...[
             Icon(icon, size: 18),
             const SizedBox(width: AppSpacing.xxs),
           ],

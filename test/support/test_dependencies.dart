@@ -49,6 +49,7 @@ Future<AppDependencies> testDependencies() async {
     ),
     recitation: RecitationController(
       player: FakeRecitationPlayer(),
+      cache: FakeRecitationCache(),
       source: const RecitationSource(cdnBaseUrl: ''),
     ),
     reminders: RemindersController(

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
@@ -20,6 +23,18 @@ void main() {
         expect(filter.apply(catalog), isNotEmpty, reason: filter.name);
       }
     });
+
+    test('marks exactly the cards that the recitation manifest builds', () {
+      final manifest =
+          jsonDecode(File('tool/recitations.json').readAsStringSync())
+              as Map<String, Object?>;
+      final built = (manifest['clips']! as Map<String, Object?>).keys;
+
+      expect(
+        catalog.cards.where((card) => card.hasAudio).map((card) => card.id),
+        unorderedEquals(built),
+      );
+    });
   });
 
   group('ContentCard.fromJson', () {
@@ -38,6 +53,7 @@ void main() {
       expect(card.repeatCount, 1);
       expect(card.routines, isEmpty);
       expect(card.moods, isEmpty);
+      expect(card.hasRecitation, isFalse);
     });
 
     test('accepts a single routine name or a list', () {
@@ -59,6 +75,7 @@ void main() {
       ('routine', 'noon'),
       ('repeat_count', 0),
       ('arabic', '  '),
+      ('has_audio', 'yes'),
     ]) {
       test('rejects an invalid "$field"', () {
         expect(

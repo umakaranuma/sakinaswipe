@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/segmented_tabs.dart';
+import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
 import 'package:sakina_swipe/features/library/presentation/widgets/daily_routines_tab.dart';
 import 'package:sakina_swipe/features/library/presentation/widgets/saved_cards_tab.dart';
 
@@ -14,6 +18,18 @@ class LibraryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final audio = context.read<RecitationController>();
+
+    // Leaving the library also leaves its play buttons, so stop the sound.
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) unawaited(audio.stop());
+      },
+      child: _content(context),
+    );
+  }
+
+  Widget _content(BuildContext context) {
     return DefaultTabController(
       length: 2,
       child: Scaffold(

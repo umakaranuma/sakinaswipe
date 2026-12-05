@@ -12,7 +12,7 @@ class RoutineSummary {
   });
 
   /// Rough pace used to estimate how long a routine takes.
-  static const _secondsPerWord = 0.6;
+  static const _secondsPerWord = 0.5;
 
   final RoutineKind kind;
   final List<ContentCard> cards;

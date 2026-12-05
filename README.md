@@ -1,17 +1,130 @@
 # Sakina Swipe
 
-A new Flutter project.
+A calm, vertical-swipe feed for daily Duas, Adhkar and short Hadith.
+App id: `com.fynux.sakina`.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+```
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+Recitations stream from the bucket's public URL, which is set in
+`lib/core/config/app_config.dart`. To use another one for a single build:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```
+flutter run --dart-define=AUDIO_BASE_URL=https://audio.example.com
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Everything except first-time audio downloads works offline.
+
+## Recitation audio (Cloudflare R2)
+
+```
+developer machine --(secret keys in .env)--> R2 bucket --(public URL)--> app
+```
+
+The app only ever reads public files. **The R2 keys must never be built into
+the app**: anything inside an APK or IPA can be extracted.
+
+1. Copy `.env.example` to `.env` and fill in an API token with *Object Read &
+   Write* on the bucket. `.env` is gitignored.
+2. `pip install -r tool/requirements.txt`
+3. `python tool/r2_audio.py check`
+4. Name each recording `<card id>.mp3` (64-128 kbps), then
+   `python tool/r2_audio.py upload path/to/folder --dry-run`, and again without
+   `--dry-run`. Mark those cards `"has_audio": true` in `cards.json`; cards
+   without it show no Listen button.
+5. `python tool/r2_audio.py status` compares the bucket with `cards.json`.
+6. In Cloudflare, open the bucket's settings and enable public access: the
+   r2.dev development URL for testing, a custom domain for production.
+7. `python tool/r2_audio.py verify <public URL>`, and set that URL in
+   `AppConfig.audioBaseUrl` if it changes.
+
+In the app, each recitation is downloaded on first play and then plays offline.
+A replaced recording is picked up about a week later, or immediately after
+*Settings > Clear downloaded audio*.
+
+### Where the current recordings come from
+
+Recitation by Muhammad Jumah for [OpenDua](https://opendua.org/licence/audio),
+licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The licence
+requires that credit; the app shows it under Settings. Some files are excerpts
+cut from longer recordings.
+
+`tool/recitations.json` maps each card to its source file and cut points. To
+rebuild the files (needs `ffmpeg`) and publish them:
+
+```
+python tool/fetch_recitations.py path/to/folder
+python tool/r2_audio.py upload path/to/folder
+```
+
+## Check
+
+```
+flutter analyze
+flutter test
+```
+
+## Structure
+
+```
+lib/
+  main.dart
+  app/        composition root (bootstrap), providers, MaterialApp
+  core/       config, theme tokens, shared widgets
+  features/
+    content/        card model and the bundled library
+    feed/           home screen and its filters
+    reader/         swipe deck, card, counter, action bar
+    audio/          recitation playback and caching
+    bookmarks/      saved cards
+    routines/       daily Adhkar sets and progress
+    library/        "Saved & Adhkar" screen
+    share/          share image rendering and export
+    reminders/      local daily notifications
+    onboarding/     first-run flow
+    settings/       preferences
+    subscription/   paywall and billing boundary
+```
+
+Inside a feature:
+
+| Folder          | Holds                                            | May depend on          |
+| --------------- | ------------------------------------------------ | ---------------------- |
+| `domain/`       | Plain models and rules                           | other `domain/`        |
+| `data/`         | Storage and platform plugins, behind interfaces  | `domain/`              |
+| `application/`  | `ChangeNotifier` controllers                     | `domain/`, `data/`     |
+| `presentation/` | Screens and widgets                              | everything above       |
+
+Only `app/bootstrap.dart` chooses concrete implementations, so tests swap in
+fakes (see `test/support/`).
+
+Developer scripts live in `tool/`.
+
+## Content
+
+See [assets/data/README.md](assets/data/README.md). The bundled cards are a
+development starter set and need scholarly review before release.
+
+## Not connected yet
+
+| Item           | Where it plugs in                                                    |
+| -------------- | -------------------------------------------------------------------- |
+| RevenueCat     | Implement `SubscriptionService`, then swap it in `bootstrap.dart`    |
+| Premium gating | Nothing is locked until billing exists                               |
+| Firebase       | Not used yet; reminders are local notifications                      |
+
+## Before store release
+
+- Have someone who knows the texts listen to every recitation, the cut
+  excerpts first (Al-Ikhlas, Al-Falaq, An-Nas, the travel dua).
+- Ten cards (seven Hadith, three Quran duas) have no recording yet.
+- A custom domain for audio; the r2.dev address is rate-limited.
+- Release signing key (release builds still use the debug key).
+- App icon and splash artwork.
+- Terms of use and privacy policy links on the paywall.
+- Home-screen widgets and streaks are advertised on the paywall but not built.
+- iOS has been configured but not built (requires macOS).

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_swipe/app/app_dependencies.dart';
 import 'package:sakina_swipe/app/sakina_app.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
+import 'package:sakina_swipe/features/reader/presentation/card_detail_screen.dart';
 
 import 'support/test_dependencies.dart';
 
@@ -58,6 +61,21 @@ void main() {
     await tester.tap(find.byTooltip('Saved & Adhkar'));
     await tester.pumpAndSettle();
     expect(find.text('1 saved'), findsOneWidget);
+  });
+
+  testWidgets('only cards with a recording offer to play it', (tester) async {
+    await launch(tester);
+    expect(find.text('Listen'), findsOneWidget);
+
+    final silent = dependencies.catalog.cards.firstWhere(
+      (card) => !card.hasRecitation,
+    );
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    unawaited(navigator.push(CardDetailScreen.route(silent)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Listen'), findsNothing);
+    expect(find.byTooltip('Share'), findsOneWidget);
   });
 
   testWidgets('a long card hands the swipe over to the deck', (tester) async {

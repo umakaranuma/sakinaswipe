@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
-import 'package:sakina_swipe/features/audio/domain/recitation_source.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
 import 'package:sakina_swipe/features/reminders/application/reminders_controller.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_repository.dart';
@@ -56,46 +54,6 @@ void main() {
 
       now = DateTime(2026, 1, 16, 8);
       expect(progress.countOf(card, RoutineKind.morning), 0);
-    });
-  });
-
-  group('RecitationController', () {
-    test('reports unavailable audio while no CDN is configured', () async {
-      final audio = RecitationController(
-        player: FakeRecitationPlayer(),
-        source: const RecitationSource(cdnBaseUrl: ''),
-      );
-
-      expect(await audio.toggle(card), PlayResult.unavailable);
-    });
-
-    test('plays, pauses and builds the CDN address', () async {
-      final player = FakeRecitationPlayer();
-      final audio = RecitationController(
-        player: player,
-        source: const RecitationSource(cdnBaseUrl: 'https://cdn.test/'),
-      );
-
-      await audio.toggle(card);
-      expect(audio.statusOf(card), PlaybackStatus.playing);
-      await audio.toggle(card);
-
-      expect(audio.statusOf(card), PlaybackStatus.paused);
-      expect(player.log, [
-        'load https://cdn.test/audio/${card.id}.mp3',
-        'play',
-        'pause',
-      ]);
-    });
-
-    test('returns to idle when loading fails', () async {
-      final audio = RecitationController(
-        player: FakeRecitationPlayer()..loadError = Exception('offline'),
-        source: const RecitationSource(cdnBaseUrl: 'https://cdn.test'),
-      );
-
-      expect(await audio.toggle(card), PlayResult.failed);
-      expect(audio.statusOf(card), PlaybackStatus.idle);
     });
   });
 

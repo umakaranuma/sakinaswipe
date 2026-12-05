@@ -1,0 +1,29 @@
+{
+  "source": "https://audio.opendua.org/hisn/v0.0.2",
+  "licence": "CC BY 4.0, https://opendua.org/licence/audio",
+  "credit": "Recitation by Muhammad Jumah for OpenDua",
+  "clips": {
+    "dua_anxiety_sorrow": { "file": "OD-121" },
+    "dhikr_hasbiyallah": { "file": "OD-083" },
+    "dua_sayyid_istighfar": { "file": "OD-079" },
+    "dhikr_bismillah_protection": { "file": "OD-086" },
+    "quran_ayat_al_kursi": { "file": "OD-071" },
+    "quran_al_ikhlas": { "file": "OD-070", "start": 0, "end": 19.62 },
+    "quran_al_falaq": { "file": "OD-070", "start": 19.68, "end": 48.8 },
+    "quran_an_nas": { "file": "OD-070", "start": 49.0, "end": 89.1 },
+    "dhikr_subhanallahi_wa_bihamdihi": { "file": "OD-091" },
+    "dhikr_tahlil": { "file": "OD-092" },
+    "dua_waking": { "file": "OD-001" },
+    "dua_before_sleep": { "file": "OD-105" },
+    "dhikr_sleep_subhanallah": { "file": "OD-240" },
+    "dhikr_sleep_alhamdulillah": { "file": "OD-188-1" },
+    "dhikr_sleep_allahu_akbar": { "file": "OD-241" },
+    "dua_distress": { "file": "OD-122" },
+    "quran_dua_yunus": { "file": "OD-124" },
+    "quran_travel": { "file": "OD-206", "start": 4.45, "end": 25.5 },
+    "quran_good_in_both_worlds": { "file": "OD-235" },
+    "dua_remember_and_thank": { "file": "OD-059" },
+    "dhikr_istighfar": { "file": "OD-096" },
+    "dua_after_meal": { "file": "OD-180" }
+  }
+}

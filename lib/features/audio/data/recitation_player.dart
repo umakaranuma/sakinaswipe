@@ -1,50 +1,56 @@
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:just_audio/just_audio.dart';
 
-/// Plays one recitation at a time.
+/// Plays one local recitation file at a time.
 abstract interface class RecitationPlayer {
   Stream<Duration> get positionStream;
-  Stream<void> get completionStream;
 
-  /// Prepares [url] for playback and returns its length, if known.
-  Future<Duration?> load(Uri url);
+  /// Playing/paused changes, including those the system causes, such as an
+  /// incoming call or unplugged headphones.
+  Stream<bool> get playingStream;
+
+  Stream<void> get completionStream;
+  Stream<Object> get errorStream;
+
+  /// Prepares the file at [path] and returns its length, if known.
+  Future<Duration?> open(String path);
 
   Future<void> play();
   Future<void> pause();
   Future<void> stop();
-  Future<void> clearCache();
   Future<void> dispose();
 }
 
-/// Downloads each recitation once and plays it from disk afterwards.
-class CachingRecitationPlayer implements RecitationPlayer {
-  CachingRecitationPlayer({AudioPlayer? player, CacheManager? cache})
-    : _player = player ?? AudioPlayer(),
-      _cache = cache ?? _defaultCache();
+class JustAudioRecitationPlayer implements RecitationPlayer {
+  JustAudioRecitationPlayer({AudioPlayer? player})
+    : _player = player ?? AudioPlayer();
 
   final AudioPlayer _player;
-  final CacheManager _cache;
 
-  static CacheManager _defaultCache() => CacheManager(
-    Config(
-      'recitations',
-      stalePeriod: const Duration(days: 180),
-      maxNrOfCacheObjects: 1000,
-    ),
+  /// Declares spoken audio, so the system pauses rather than talks over it.
+  late final Future<void> _sessionReady = AudioSession.instance.then(
+    (session) => session.configure(const AudioSessionConfiguration.speech()),
   );
 
   @override
   Stream<Duration> get positionStream => _player.positionStream;
 
   @override
+  Stream<bool> get playingStream => _player.playingStream.distinct();
+
+  @override
   Stream<void> get completionStream => _player.processingStateStream
+      .distinct()
       .where((state) => state == ProcessingState.completed)
       .map((_) {});
 
   @override
-  Future<Duration?> load(Uri url) async {
-    final file = await _cache.getSingleFile(url.toString());
-    return _player.setFilePath(file.path);
+  Stream<Object> get errorStream => _player.errorStream;
+
+  @override
+  Future<Duration?> open(String path) async {
+    await _sessionReady;
+    return _player.setFilePath(path);
   }
 
   // `AudioPlayer.play` completes only when playback ends, so it is not awaited.
@@ -56,9 +62,6 @@ class CachingRecitationPlayer implements RecitationPlayer {
 
   @override
   Future<void> stop() => _player.stop();
-
-  @override
-  Future<void> clearCache() => _cache.emptyCache();
 
   @override
   Future<void> dispose() => _player.dispose();

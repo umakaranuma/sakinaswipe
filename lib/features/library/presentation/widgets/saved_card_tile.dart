@@ -19,9 +19,15 @@ class SavedCardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPlaying = context.select<RecitationController, bool>(
-      (audio) => audio.statusOf(card) == PlaybackStatus.playing,
+    final status = context.select<RecitationController, PlaybackStatus>(
+      (audio) => audio.statusOf(card),
     );
+    final (icon, tooltip) = switch (status) {
+      PlaybackStatus.idle ||
+      PlaybackStatus.paused => (Icons.play_arrow, 'Listen'),
+      PlaybackStatus.loading => (Icons.hourglass_empty, 'Cancel'),
+      PlaybackStatus.playing => (Icons.pause, 'Pause'),
+    };
 
     return SurfaceCard(
       onTap: () => Navigator.of(context).push(CardDetailScreen.route(card)),
@@ -42,13 +48,14 @@ class SavedCardTile extends StatelessWidget {
                   ],
                 ),
               ),
-              CircleIconButton(
-                icon: isPlaying ? Icons.pause : Icons.play_arrow,
-                tooltip: isPlaying ? 'Pause' : 'Listen',
-                size: 40,
-                background: AppColors.primaryContainer,
-                onPressed: () => toggleRecitation(context, card),
-              ),
+              if (card.hasRecitation)
+                CircleIconButton(
+                  icon: icon,
+                  tooltip: tooltip,
+                  size: 40,
+                  background: AppColors.primaryContainer,
+                  onPressed: () => toggleRecitation(context, card),
+                ),
               BookmarkButton(card: card),
             ],
           ),

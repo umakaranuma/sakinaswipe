@@ -26,6 +26,7 @@ class ContentCard {
     this.moods = const [],
     this.routines = const {},
     this.repeatCount = 1,
+    this.hasAudio = false,
     this.audioUrl,
   });
 
@@ -62,6 +63,9 @@ class ContentCard {
     final repeatCount = json['repeat_count'] ?? 1;
     if (repeatCount is! int || repeatCount < 1) invalid('repeat_count');
 
+    final hasAudio = json['has_audio'] ?? false;
+    if (hasAudio is! bool) invalid('has_audio');
+
     return ContentCard(
       id: id,
       type: parseName(ContentType.values, json['type'], 'type'),
@@ -76,6 +80,7 @@ class ContentCard {
           if (name != 'anytime') parseName(RoutineKind.values, name, 'routine'),
       },
       repeatCount: repeatCount,
+      hasAudio: hasAudio,
       audioUrl: json['audio_url'] as String?,
     );
   }
@@ -90,7 +95,15 @@ class ContentCard {
   final List<Mood> moods;
   final Set<RoutineKind> routines;
   final int repeatCount;
+
+  /// Whether a recording of this card has been published to the audio CDN.
+  final bool hasAudio;
+
+  /// Full URL of a recording hosted somewhere other than the audio CDN.
   final String? audioUrl;
+
+  /// Whether there is anything to listen to.
+  bool get hasRecitation => hasAudio || audioUrl != null;
 
   /// Whether the card calls for more than one recitation.
   bool get isRepeated => repeatCount > 1;

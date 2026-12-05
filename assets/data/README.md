@@ -20,6 +20,9 @@
 | `moods`           | no       | Names from the `Mood` enum; the first one is shown on the card    |
 | `routine`         | no       | `anytime` (default), `morning`, `evening`, `sleep`, or a list     |
 | `repeat_count`    | no       | Positive integer, default `1`                                     |
-| `audio_url`       | no       | Full MP3 URL. Overrides `<AUDIO_BASE_URL>/audio/<id>.mp3`         |
+| `has_audio`       | no       | `true` once `<AUDIO_BASE_URL>/audio/<id>.mp3` is published        |
+| `audio_url`       | no       | Full URL of an MP3 hosted elsewhere; no `has_audio` needed        |
+
+The text must match the recording word for word; narrations differ in word order.
 
 `flutter test` validates the whole file.

@@ -6,6 +6,7 @@ import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/core/widgets/surface_card.dart';
 import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
+import 'package:sakina_swipe/features/audio/domain/recitation_credit.dart';
 import 'package:sakina_swipe/features/reminders/domain/reminder.dart';
 import 'package:sakina_swipe/features/reminders/presentation/reminder_tile.dart';
 import 'package:sakina_swipe/features/settings/presentation/widgets/focus_picker.dart';
@@ -72,7 +73,7 @@ class SettingsScreen extends StatelessWidget {
             ]),
             const SizedBox(height: AppSpacing.md),
             const Text(
-              AppConfig.appName,
+              '${AppConfig.appName}\n${RecitationCredit.line}',
               textAlign: TextAlign.center,
               style: AppTypography.bodySm,
             ),

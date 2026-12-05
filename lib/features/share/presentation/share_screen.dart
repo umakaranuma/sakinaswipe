@@ -10,6 +10,8 @@ import 'package:sakina_swipe/core/theme/reading_theme.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
+import 'package:sakina_swipe/features/routines/application/daily_progress_controller.dart';
+import 'package:sakina_swipe/features/routines/domain/active_routine.dart';
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
 import 'package:sakina_swipe/features/settings/presentation/widgets/reading_theme_picker.dart';
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
@@ -40,6 +42,14 @@ class _ShareScreenState extends State<ShareScreen> {
       .read<SettingsController>()
       .settings
       .readingTheme;
+
+  /// Matches the heading the card carries in the feed right now.
+  late final String _heading =
+      activeRoutineFor(
+        widget.card,
+        context.read<DailyProgressController>().now,
+      )?.title ??
+      widget.card.type.label;
   bool _isBusy = false;
 
   ShareGateway get _gateway => context.read<ShareGateway>();
@@ -136,6 +146,7 @@ class _ShareScreenState extends State<ShareScreen> {
                           key: _canvasKey,
                           child: ShareCanvas(
                             card: widget.card,
+                            heading: _heading,
                             settings: settings,
                             theme: _theme,
                           ),

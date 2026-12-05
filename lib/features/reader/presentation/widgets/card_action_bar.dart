@@ -28,7 +28,7 @@ class CardActionBar extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: ListenButton(card: card),
+              child: card.hasRecitation ? ListenButton(card: card) : null,
             ),
           ),
           ?counter,

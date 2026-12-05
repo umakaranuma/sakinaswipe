@@ -7,7 +7,10 @@ import 'package:sakina_swipe/core/theme/app_typography.dart';
 void showMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(
+      // Brief, because it briefly covers the controls at the bottom.
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+    );
 }
 
 /// Placeholder for lists that have nothing to show yet.

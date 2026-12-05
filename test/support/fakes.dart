@@ -2,26 +2,34 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:sakina_swipe/features/audio/data/recitation_cache.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_player.dart';
 import 'package:sakina_swipe/features/reminders/data/reminder_scheduler.dart';
 import 'package:sakina_swipe/features/reminders/domain/reminder.dart';
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
 
 class FakeRecitationPlayer implements RecitationPlayer {
-  final completion = StreamController<void>.broadcast();
+  final playing = StreamController<bool>.broadcast(sync: true);
+  final completion = StreamController<void>.broadcast(sync: true);
   final log = <String>[];
-  Exception? loadError;
+  Exception? openError;
 
   @override
   Stream<Duration> get positionStream => const Stream.empty();
 
   @override
+  Stream<bool> get playingStream => playing.stream;
+
+  @override
   Stream<void> get completionStream => completion.stream;
 
   @override
-  Future<Duration?> load(Uri url) async {
-    if (loadError case final error?) throw error;
-    log.add('load $url');
+  Stream<Object> get errorStream => const Stream.empty();
+
+  @override
+  Future<Duration?> open(String path) async {
+    if (openError case final error?) throw error;
+    log.add('open $path');
     return const Duration(seconds: 18);
   }
 
@@ -35,10 +43,32 @@ class FakeRecitationPlayer implements RecitationPlayer {
   Future<void> stop() async => log.add('stop');
 
   @override
-  Future<void> clearCache() async => log.add('clearCache');
+  Future<void> dispose() async {
+    await playing.close();
+    await completion.close();
+  }
+}
+
+class FakeRecitationCache implements RecitationCache {
+  final evicted = <Uri>[];
+  Exception? fetchError;
+
+  /// When set, downloads wait until the test completes the matching entry.
+  Map<Uri, Completer<String>>? pending;
 
   @override
-  Future<void> dispose() => completion.close();
+  Future<String> fetch(Uri url) {
+    if (fetchError case final error?) return Future.error(error);
+    final waiting = pending;
+    if (waiting == null) return Future.value('/cache${url.path}');
+    return (waiting[url] = Completer<String>()).future;
+  }
+
+  @override
+  Future<void> evict(Uri url) async => evicted.add(url);
+
+  @override
+  Future<void> clear() async {}
 }
 
 class FakeReminderScheduler implements ReminderScheduler {
