@@ -20,6 +20,18 @@ flutter run --dart-define=AUDIO_BASE_URL=https://audio.example.com
 
 Everything except first-time audio downloads works offline.
 
+## Release build (Android)
+
+Create the upload key once, then build the bundle for Play:
+
+```
+python tool/create_upload_key.py --generate-password
+flutter build appbundle --release --dart-define-from-file=config/revenuecat.json
+```
+
+Leave out the last flag until `config/revenuecat.json` exists. See
+[release signing](docs/SUBSCRIPTIONS.md#2-release-signing).
+
 ## Recitation audio (Cloudflare R2)
 
 ```
@@ -228,7 +240,7 @@ development starter set and need scholarly review before release.
 - Content and feature ideas: [docs/ROADMAP.md](docs/ROADMAP.md).
 - Names, store listing and Play Console steps: [docs/PLAY_STORE.md](docs/PLAY_STORE.md).
 - A custom domain for audio; the r2.dev address is rate-limited.
-- Release signing key (release builds still use the debug key).
+- Create the upload key and back it up (see *Release build*).
 - Confirm you own the logo, or have the right to use it as a trade mark.
 - Terms of use and privacy policy links on the paywall.
 - Create the subscriptions in Play Console and App Store Connect, and test a

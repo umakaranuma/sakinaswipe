@@ -173,9 +173,9 @@ emulator into `store/play/raw/`, adjust the headlines in
    web host works too. Open the address in a private window to check it. **The
    app also has to link to the policy**; the Terms and Privacy links on the
    paywall are not connected yet.
-3. Create an upload key and set up release signing. **Release builds still use
-   the debug key, which Play rejects.** Keep the key and its password backed up
-   and out of Git.
+3. Create the upload key: `python tool/create_upload_key.py --generate-password`
+   ([details](SUBSCRIPTIONS.md#2-release-signing)). Keep the key and its password
+   backed up and out of Git.
 4. In Play Console, *Create app* with the names above.
 5. Build the upload file:
    `flutter build appbundle --release --dart-define-from-file=config/revenuecat.json`

@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Where the Play upload key is, and its password. Git ignores the file; create
+// it with `python tool/create_upload_key.py`.
+val uploadKey: Properties? =
+    rootProject.file("key.properties").takeIf { it.exists() }?.let { file ->
+        Properties().apply { file.reader().use(::load) }
+    }
+
+fun Properties.required(name: String): String =
+    requireNotNull(getProperty(name)?.takeIf { it.isNotBlank() }) {
+        "android/key.properties has no value for '$name'."
+    }
 
 android {
     namespace = "com.fynux.sakina"
@@ -26,11 +40,35 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        uploadKey?.let { key ->
+            create("release") {
+                storeFile = rootProject.file(key.required("storeFile"))
+                storePassword = key.required("storePassword")
+                keyAlias = key.required("keyAlias")
+                keyPassword = key.required("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key, the debug key keeps `flutter run --release`
+            // working. App bundles are refused below.
+            signingConfig =
+                signingConfigs.getByName(if (uploadKey == null) "debug" else "release")
+        }
+    }
+}
+
+// An app bundle exists only to be uploaded, so never build one with the debug key.
+if (uploadKey == null) {
+    gradle.taskGraph.whenReady {
+        if (hasTask("${project.path}:bundleRelease")) {
+            throw GradleException(
+                "No upload key: android/key.properties is missing. " +
+                    "Run `python tool/create_upload_key.py` first.",
+            )
         }
     }
 }

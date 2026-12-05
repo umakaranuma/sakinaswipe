@@ -1,0 +1,8 @@
+# Release signing. `python tool/create_upload_key.py` writes key.properties for
+# you; to do it by hand, copy this file to key.properties, which Git ignores.
+# storeFile is relative to android/. Use forward slashes, and double any
+# backslash in a password.
+storeFile=sakina-upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=

@@ -71,26 +71,23 @@ the same one.
 
 ### 2. Release signing
 
-> **Not set up in the project yet.** Release builds use the debug key, which
-> Play rejects. `android/app/build.gradle.kts` must be changed to read
-> `android/key.properties`.
-
-Create the upload key once. It asks you to choose a password.
+Create the upload key once:
 
 ```powershell
-& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\sakina-upload.jks" -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+python tool/create_upload_key.py --generate-password
 ```
 
-Then create `android/key.properties`, which Git ignores:
+Leave out `--generate-password` to choose the password yourself.
 
-```
-storeFile=C:/Users/<you>/sakina-upload.jks
-storePassword=<your password>
-keyAlias=upload
-keyPassword=<your password>
-```
+It saves the key as `android/sakina-upload.jks` and writes
+`android/key.properties`. Git ignores both. Gradle signs release builds with
+that key. Without the file, `flutter run --release` falls back to the debug key
+and `flutter build appbundle` stops with an error.
 
-Back up the key file and password somewhere safe, outside the project.
+Because Git ignores them, a fresh clone does not have these files, and
+`git clean -x` or deleting the project folder removes them. Back up the key file
+and password somewhere safe, outside this computer. On another computer, copy
+the key file into `android/` and run the script again.
 
 ### 3. Upload a build to internal testing
 
