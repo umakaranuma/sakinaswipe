@@ -75,8 +75,8 @@ The book button on the home screen opens both. They ship inside the app (about
 
 * The Arabic Quran file must stay byte for byte as Tanzil publishes it.
   `.gitattributes` stops Git from changing its line endings.
-* The licences require the credits under *Settings > Sources & credits*, in the
-  licence page and on shared passages. Keep them.
+* The licences require the credits under *Settings > Sources & credits* (also
+  linked from *Licences*) and on shared passages. Keep them.
 * Rebuild the files with `python -I tool/build_library.py <sources folder>`; the
   script lists the download addresses.
 * The dua book has no audio in the app yet.
@@ -117,7 +117,7 @@ lib/
     content/        card model and the bundled library
     quran/          surah list, verse reader and reading position
     duas/           Hisn al-Muslim chapters and items
-    credits/        sources, licences and their links
+    credits/        sources and credits, and the licences screens
     feed/           home screen and its filters
     reader/         swipe deck, card, counter, action bar
     audio/          recitation playback, caching and the downloads list

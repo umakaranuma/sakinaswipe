@@ -7,6 +7,7 @@ import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/core/widgets/surface_card.dart';
 import 'package:sakina_swipe/features/audio/domain/recitation_credit.dart';
 import 'package:sakina_swipe/features/audio/presentation/downloads_screen.dart';
+import 'package:sakina_swipe/features/credits/presentation/licences_screen.dart';
 import 'package:sakina_swipe/features/credits/presentation/sources_screen.dart';
 import 'package:sakina_swipe/features/prayers/presentation/manage_prayers_screen.dart';
 import 'package:sakina_swipe/features/reminders/domain/reminder.dart';
@@ -82,10 +83,7 @@ class SettingsScreen extends StatelessWidget {
               _row(
                 icon: Icons.info_outline,
                 title: 'Licences',
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: AppConfig.appName,
-                ),
+                onTap: () => Navigator.of(context).push(LicencesScreen.route()),
               ),
             ]),
             const SizedBox(height: AppSpacing.md),

@@ -2,6 +2,7 @@ import 'package:sakina_swipe/features/audio/application/downloads_controller.dar
 import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
+import 'package:sakina_swipe/features/credits/data/licence_repository.dart';
 import 'package:sakina_swipe/features/credits/data/link_opener.dart';
 import 'package:sakina_swipe/features/duas/data/dua_book_repository.dart';
 import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
@@ -26,6 +27,7 @@ class AppDependencies {
     required this.duaBook,
     required this.readingPosition,
     required this.linkOpener,
+    required this.licences,
     required this.prayers,
     required this.reminders,
     required this.shareGateway,
@@ -42,6 +44,7 @@ class AppDependencies {
   final DuaBookRepository duaBook;
   final ReadingPositionController readingPosition;
   final LinkOpener linkOpener;
+  final LicenceRepository licences;
   final PrayersController prayers;
   final RemindersController reminders;
   final ShareGateway shareGateway;

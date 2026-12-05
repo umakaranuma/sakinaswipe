@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_cache.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_player.dart';
 import 'package:sakina_swipe/features/credits/data/link_opener.dart';
@@ -163,3 +163,10 @@ class FakeLinkOpener implements LinkOpener {
     return true;
   }
 }
+
+/// Stands in for Flutter's licence registry, which reads real assets.
+Stream<LicenseEntry> fakeLicences() => Stream.fromIterable(const [
+  LicenseEntryWithLineBreaks(['provider'], 'MIT License\n\nProvider terms.'),
+  LicenseEntryWithLineBreaks(['Lato'], 'SIL Open Font License\n\nFont terms.'),
+  LicenseEntryWithLineBreaks(['async', 'provider'], 'BSD terms.'),
+]);

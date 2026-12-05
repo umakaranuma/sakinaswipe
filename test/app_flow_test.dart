@@ -398,11 +398,69 @@ void main() {
     await tester.tap(find.text('Sources & credits'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('https://tanzil.net'));
+    // The exact wording the licences ask for is one tap away.
+    expect(find.textContaining('Copyright (C)'), findsNothing);
+    await tester.tap(find.text('Full credit').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Copyright (C)'), findsOneWidget);
+
+    // The expanded credit is selectable text, which scrolls on its own.
+    final page = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Tanzil website'),
+      200,
+      scrollable: page,
+    );
+    await tester.ensureVisible(find.text('Tanzil website'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tanzil website'));
     await tester.pumpAndSettle();
 
     final opener = dependencies.linkOpener as FakeLinkOpener;
     expect(opener.opened, ['https://tanzil.net']);
+
+    // Every credit lays out on a small phone, down to the last tile.
+    await tester.scrollUntilVisible(
+      find.text('Software licences'),
+      300,
+      scrollable: page,
+    );
+    await tester.ensureVisible(find.text('Software licences'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Software licences'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search fonts and libraries'), findsOneWidget);
+  });
+
+  testWidgets('licences are listed, searched and read', (tester) async {
+    await launch(tester);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Licences'), 300);
+    await tester.ensureVisible(find.text('Licences'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Licences'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing matches your search.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'PROV');
+    await tester.pumpAndSettle();
+    expect(find.text('Fonts'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('2 licences'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('2 licences'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2 licences'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Licence 1 of 2'), findsOneWidget);
+    expect(find.text('Provider terms.'), findsOneWidget);
   });
 }
 

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:sakina_swipe/app/app_dependencies.dart';
 import 'package:sakina_swipe/core/config/app_config.dart';
 import 'package:sakina_swipe/features/audio/application/downloads_controller.dart';
@@ -12,8 +11,8 @@ import 'package:sakina_swipe/features/audio/domain/recitation_source.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/data/bookmark_repository.dart';
 import 'package:sakina_swipe/features/content/data/card_repository.dart';
+import 'package:sakina_swipe/features/credits/data/licence_repository.dart';
 import 'package:sakina_swipe/features/credits/data/link_opener.dart';
-import 'package:sakina_swipe/features/credits/domain/source_credits.dart';
 import 'package:sakina_swipe/features/duas/data/dua_book_repository.dart';
 import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
 import 'package:sakina_swipe/features/prayers/data/prayer_repository.dart';
@@ -33,7 +32,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Composition root: the only place that picks concrete implementations.
 Future<AppDependencies> bootstrap() async {
-  _registerAssetLicences();
+  registerFontLicences();
 
   final preferences = await SharedPreferences.getInstance();
   final catalog = await AssetCardRepository().loadCatalog();
@@ -80,6 +79,7 @@ Future<AppDependencies> bootstrap() async {
       ReadingPositionRepository(preferences),
     ),
     linkOpener: const ExternalLinkOpener(),
+    licences: RegistryLicenceRepository(),
     shareGateway: const PlatformShareGateway(),
     subscriptions: const PlaceholderSubscriptionService(),
   );
@@ -95,18 +95,4 @@ Future<void> _reschedule(
   } on Exception catch (error) {
     debugPrint('Could not reschedule reminders: $error');
   }
-}
-
-/// Adds bundled and downloaded assets to Settings > Licences.
-void _registerAssetLicences() {
-  LicenseRegistry.addLicense(() async* {
-    for (final credit in sourceCredits) {
-      yield LicenseEntryWithLineBreaks([credit.title], credit.fullText);
-    }
-
-    for (final family in ['lato', 'amiri']) {
-      final text = await rootBundle.loadString('assets/fonts/$family/OFL.txt');
-      yield LicenseEntryWithLineBreaks([family], text);
-    }
-  });
 }

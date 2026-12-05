@@ -11,14 +11,20 @@ const duaBookAttribution =
     'claim over the underlying religious texts.';
 
 const duaBookCredit = SourceCredit(
+  subject: CreditSubject.duas,
   title: 'Duas (Hisn al-Muslim)',
+  provider: 'OpenDua, by Ihsan Labs',
+  licence: 'CC BY 4.0',
+  summary:
+      "The Hisn al-Muslim collection by Sa'id al-Qahtani, with OpenDua's "
+      'translation and transliteration.',
   notice:
       '$duaBookAttribution\n\n'
       'The data is arranged differently in this app; the text itself is '
       'unchanged.',
   links: [
-    'https://opendua.org/licence/data',
-    'https://creativecommons.org/licenses/by/4.0/',
+    SourceLink('OpenDua data licence', 'https://opendua.org/licence/data'),
+    SourceLink('Licence terms', 'https://creativecommons.org/licenses/by/4.0/'),
   ],
 );
 

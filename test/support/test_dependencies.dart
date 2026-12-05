@@ -9,6 +9,7 @@ import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller
 import 'package:sakina_swipe/features/bookmarks/data/bookmark_repository.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
+import 'package:sakina_swipe/features/credits/data/licence_repository.dart';
 import 'package:sakina_swipe/features/duas/data/dua_book_parser.dart';
 import 'package:sakina_swipe/features/duas/data/dua_book_repository.dart';
 import 'package:sakina_swipe/features/duas/domain/dua_book.dart';
@@ -94,6 +95,7 @@ Future<AppDependencies> testDependencies() async {
       ReadingPositionRepository(preferences),
     ),
     linkOpener: FakeLinkOpener(),
+    licences: RegistryLicenceRepository(entries: fakeLicences),
     prayers: PrayersController(
       repository: PrayerRepository(preferences),
       scheduler: FakeReminderScheduler(),

@@ -22,6 +22,7 @@ class SakinaApp extends StatelessWidget {
         Provider.value(value: dependencies.quran),
         Provider.value(value: dependencies.duaBook),
         Provider.value(value: dependencies.linkOpener),
+        Provider.value(value: dependencies.licences),
         ChangeNotifierProvider.value(value: dependencies.settings),
         ChangeNotifierProvider.value(value: dependencies.bookmarks),
         ChangeNotifierProvider.value(value: dependencies.dailyProgress),
