@@ -88,6 +88,17 @@ The share screen renders a card as a 1080 px wide PNG with the app's watermark.
 writes it to `Download/Sakina Swipe` on Android, through the app's own platform
 channel (`DownloadsChannel.kt`), and to Photos on iOS.
 
+## Logo and icons
+
+The mark is a crescent crossed by a rising gold line. Its master is
+`tool/brand/logo.svg`; every launcher, notification and launch-screen image, the
+Play Store icon and the mark drawn inside the app are generated from it:
+
+```
+python tool/make_icons.py
+dart format lib/core/widgets/brand_paths.dart
+```
+
 ## Check
 
 ```
@@ -162,7 +173,7 @@ development starter set and need scholarly review before release.
 - Content and feature ideas: [docs/ROADMAP.md](docs/ROADMAP.md).
 - A custom domain for audio; the r2.dev address is rate-limited.
 - Release signing key (release builds still use the debug key).
-- App icon and splash artwork.
+- Confirm you own the logo, or have the right to use it as a trade mark.
 - Terms of use and privacy policy links on the paywall.
 - Home-screen widgets and streaks are advertised on the paywall but not built.
 - iOS has been configured but not built (requires macOS).

@@ -52,8 +52,8 @@ class _FeedHeaderState extends State<FeedHeader> {
         children: [
           const BrandMark(
             size: 40,
-            color: AppColors.secondaryContainer,
             background: AppColors.primary,
+            crescent: AppColors.secondaryContainer,
           ),
           Expanded(child: _greeting),
           CircleIconButton(

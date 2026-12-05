@@ -1,40 +1,42 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+import 'package:sakina_swipe/core/theme/app_colors.dart';
+import 'package:sakina_swipe/core/widgets/brand_paths.dart';
 
-/// The Sakina crescent, used as the app's mark and as its watermark.
+/// The Sakina mark on a disc: a crescent crossed by a rising line. By default
+/// it wears the colours of the launcher icon.
 class BrandMark extends StatelessWidget {
   const BrandMark({
     required this.size,
-    required this.color,
-    required this.background,
+    this.background = AppColors.surface,
+    this.crescent = AppColors.primary,
+    this.stroke = AppColors.secondary,
     super.key,
   });
 
-  static const icon = Icons.nightlight_round;
-
-  /// Tilts the crescent so it reads as a young moon.
-  static const tilt = -math.pi / 7;
+  /// How much of the disc's height the mark takes.
+  static const _fill = 0.7;
 
   final double size;
-  final Color color;
   final Color background;
+  final Color crescent;
+  final Color stroke;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: size,
       height: size,
+      alignment: Alignment.center,
       decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-      child: Transform.rotate(
-        angle: tilt,
-        child: Icon(icon, size: size * 0.55, color: color),
+      child: CustomPaint(
+        size: Size.square(size * _fill),
+        painter: _MarkPainter(crescent: crescent, stroke: stroke),
       ),
     );
   }
 }
 
-/// Large, faint crescent behind a card's text.
+/// Large, faint mark behind a text.
 class BrandWatermark extends StatelessWidget {
   const BrandWatermark({
     required this.size,
@@ -49,17 +51,39 @@ class BrandWatermark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final faint = color.withValues(alpha: opacity);
+
     return IgnorePointer(
       child: ExcludeSemantics(
-        child: Transform.rotate(
-          angle: BrandMark.tilt,
-          child: Icon(
-            BrandMark.icon,
-            size: size,
-            color: color.withValues(alpha: opacity),
-          ),
+        child: CustomPaint(
+          size: Size.square(size),
+          painter: _MarkPainter(crescent: faint, stroke: faint),
         ),
       ),
     );
   }
+}
+
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter({required this.crescent, required this.stroke});
+
+  static final _crescentPath = brandCrescentPath();
+  static final _strokePath = brandStrokePath();
+
+  final Color crescent;
+  final Color stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..save()
+      ..scale(size.shortestSide / brandArtSize)
+      ..drawPath(_crescentPath, Paint()..color = crescent)
+      ..drawPath(_strokePath, Paint()..color = stroke)
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) =>
+      old.crescent != crescent || old.stroke != stroke;
 }

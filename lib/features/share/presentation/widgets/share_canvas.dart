@@ -109,7 +109,7 @@ class ShareCanvas extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.center,
     spacing: AppSpacing.xs,
     children: [
-      BrandMark(size: 28, color: theme.background, background: theme.accent),
+      const BrandMark(size: 32),
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
