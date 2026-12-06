@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
-import 'package:sakina_swipe/features/credits/data/link_opener.dart';
+import 'package:sakina_swipe/features/credits/presentation/open_link.dart';
 import 'package:sakina_swipe/features/daily_widget/application/daily_widget_sync.dart';
 import 'package:sakina_swipe/features/history/presentation/history_screen.dart';
 import 'package:sakina_swipe/features/settings/presentation/widgets/settings_group.dart';
@@ -61,7 +61,7 @@ class ProSection extends StatelessWidget {
               SettingsRow(
                 icon: Icons.manage_accounts_outlined,
                 title: 'Manage subscription',
-                onTap: () => unawaited(_manage(context, managementUrl)),
+                onTap: () => unawaited(openLink(context, managementUrl)),
               ),
             SettingsRow(
               icon: Icons.restore,
@@ -98,11 +98,6 @@ class ProSection extends StatelessWidget {
         'Long-press your home screen, choose Widgets, then Sakina Swipe.',
       );
     }
-  }
-
-  Future<void> _manage(BuildContext context, String url) async {
-    final opened = await context.read<LinkOpener>().open(url);
-    if (!opened && context.mounted) showMessage(context, 'Could not open $url');
   }
 
   Future<void> _restore(BuildContext context) async {

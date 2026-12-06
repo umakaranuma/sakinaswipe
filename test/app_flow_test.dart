@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_swipe/app/app_dependencies.dart';
 import 'package:sakina_swipe/app/sakina_app.dart';
+import 'package:sakina_swipe/core/config/app_config.dart';
 import 'package:sakina_swipe/core/theme/reading_theme.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
 import 'package:sakina_swipe/features/duas/presentation/chapter_screen.dart';
@@ -468,6 +469,52 @@ void main() {
 
     expect(find.text('Licence 1 of 2'), findsOneWidget);
     expect(find.text('Provider terms.'), findsOneWidget);
+  });
+
+  testWidgets('the privacy policy and terms open from Settings', (
+    tester,
+  ) async {
+    await launch(tester);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    await reveal(tester, find.text('Privacy policy'));
+    await reveal(tester, find.text('Terms of use'));
+
+    final opener = dependencies.linkOpener as FakeLinkOpener;
+    expect(opener.opened, [AppConfig.privacyPolicyUrl, AppConfig.termsUrl]);
+  });
+
+  testWidgets('the paywall links to the terms and the privacy policy', (
+    tester,
+  ) async {
+    await launch(tester, billing: localTestBilling);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Unlock Sakina Pro'));
+
+    await tester.tap(find.text('Terms'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Privacy'));
+    await tester.pumpAndSettle();
+
+    final opener = dependencies.linkOpener as FakeLinkOpener;
+    expect(opener.opened, [AppConfig.termsUrl, AppConfig.privacyPolicyUrl]);
+  });
+
+  testWidgets('the paywall has one restore button, which says what it found', (
+    tester,
+  ) async {
+    await launch(tester, billing: localTestBilling);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Unlock Sakina Pro'));
+
+    expect(find.text('Restore purchases'), findsOneWidget);
+    await tester.tap(find.text('Restore purchases'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No previous purchase found.'), findsOneWidget);
   });
 
   /// Buys Pro from the paywall that is open.

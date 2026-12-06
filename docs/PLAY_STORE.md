@@ -42,7 +42,7 @@ How to create these and connect RevenueCat: [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md)
 | Play Console | Base plan, yearly | `annual` |
 | Play Console | Base plan, monthly | `monthly` |
 | Play Console | Free trial offer on `annual`, 7 days | `trial-7d` |
-| RevenueCat | Entitlement (the app expects this) | `pro` |
+| RevenueCat | Entitlement (the app expects this) | `sakina_swipe_pro` |
 | RevenueCat | Offering, marked current | `default` |
 | RevenueCat | Packages | Annual and Monthly |
 
@@ -177,12 +177,11 @@ emulator into `store/play/raw/`, adjust the headlines in
    ([details](SUBSCRIPTIONS.md#2-release-signing)). Keep the key and its password
    backed up and out of Git.
 4. In Play Console, *Create app* with the names above.
-5. Build the upload file:
-   `flutter build appbundle --release --dart-define-from-file=config/revenuecat.json`
+5. Build the upload file: `flutter build appbundle --release`
 6. Upload it to **internal testing**. Play needs an uploaded build with billing
    before subscriptions can be created.
 7. Create `sakina_pro` and its base plans, connect Play to RevenueCat, put the
-   public `goog_` key in `config/revenuecat.json`, rebuild with a higher version
+   public `goog_` key in `AppConfig`, rebuild with a higher version
    number and test with licence testers: buy, cancel, restore.
 8. Fill in *App content* (below) and the store listing.
 9. Run the closed test if your account requires it, then apply for production.

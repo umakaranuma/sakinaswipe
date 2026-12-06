@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sakina_swipe/core/config/app_config.dart';
 import 'package:sakina_swipe/core/theme/app_colors.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/chips.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
+import 'package:sakina_swipe/features/credits/presentation/open_link.dart';
 import 'package:sakina_swipe/features/subscription/application/pro_controller.dart';
 import 'package:sakina_swipe/features/subscription/domain/pro_feature.dart';
 import 'package:sakina_swipe/features/subscription/domain/subscription_plan.dart';
@@ -88,19 +92,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   Widget get _header => Padding(
     padding: AppSpacing.screen,
-    child: Row(
-      children: [
-        CircleIconButton(
-          icon: Icons.close,
-          tooltip: 'Close',
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        const Spacer(),
-        TextButton(
-          onPressed: _isBusy ? null : () => _run(_pro.restore),
-          child: const Text('Restore'),
-        ),
-      ],
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: CircleIconButton(
+        icon: Icons.close,
+        tooltip: 'Close',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
     ),
   );
 
@@ -165,9 +163,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
       child: Text(label, style: AppTypography.bodySm),
     );
 
-    void legalPending() =>
-        showMessage(context, 'This page will be published before release.');
-
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -185,10 +180,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
           Wrap(
             alignment: WrapAlignment.center,
             children: [
-              link('Terms', legalPending),
-              link('Privacy', legalPending),
               link(
-                'Restore Purchases',
+                'Terms',
+                () => unawaited(openLink(context, AppConfig.termsUrl)),
+              ),
+              link(
+                'Privacy',
+                () => unawaited(openLink(context, AppConfig.privacyPolicyUrl)),
+              ),
+              link(
+                'Restore purchases',
                 _isBusy ? null : () => _run(_pro.restore),
               ),
             ],

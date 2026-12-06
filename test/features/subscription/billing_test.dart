@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sakina_swipe/core/config/app_config.dart';
 import 'package:sakina_swipe/features/subscription/data/designed_plans.dart';
 import 'package:sakina_swipe/features/subscription/data/local_test_subscription_service.dart';
 import 'package:sakina_swipe/features/subscription/domain/billing_setup.dart';
@@ -36,6 +37,19 @@ void main() {
         'test_a',
       );
       expect(resolve(test: 'test_a', store: 'goog_a').apiKey, 'goog_a');
+    });
+
+    test('a build without any define takes payments through Google Play', () {
+      expect(AppConfig.revenueCatAndroidKey, startsWith('goog_'));
+      for (final isDebug in [true, false]) {
+        final setup = BillingSetup.resolve(
+          isDebug: isDebug,
+          testKey: AppConfig.revenueCatTestKey,
+          storeKey: AppConfig.revenueCatAndroidKey,
+        );
+        expect(setup.mode, BillingMode.store);
+        expect(setup.apiKey, AppConfig.revenueCatAndroidKey);
+      }
     });
 
     test('refuses a secret key', () {

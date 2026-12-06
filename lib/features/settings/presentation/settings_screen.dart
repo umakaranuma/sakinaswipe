@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:sakina_swipe/core/config/app_config.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
@@ -6,6 +8,7 @@ import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/features/audio/domain/recitation_credit.dart';
 import 'package:sakina_swipe/features/audio/presentation/downloads_screen.dart';
 import 'package:sakina_swipe/features/credits/presentation/licences_screen.dart';
+import 'package:sakina_swipe/features/credits/presentation/open_link.dart';
 import 'package:sakina_swipe/features/credits/presentation/sources_screen.dart';
 import 'package:sakina_swipe/features/prayers/presentation/manage_prayers_screen.dart';
 import 'package:sakina_swipe/features/reminders/domain/reminder.dart';
@@ -75,6 +78,19 @@ class SettingsScreen extends StatelessWidget {
                   title: 'Licences',
                   onTap: () =>
                       Navigator.of(context).push(LicencesScreen.route()),
+                ),
+                SettingsRow(
+                  icon: Icons.privacy_tip_outlined,
+                  title: 'Privacy policy',
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () =>
+                      unawaited(openLink(context, AppConfig.privacyPolicyUrl)),
+                ),
+                SettingsRow(
+                  icon: Icons.description_outlined,
+                  title: 'Terms of use',
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => unawaited(openLink(context, AppConfig.termsUrl)),
                 ),
               ],
             ),

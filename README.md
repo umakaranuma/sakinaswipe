@@ -26,10 +26,10 @@ Create the upload key once, then build the bundle for Play:
 
 ```
 python tool/create_upload_key.py --generate-password
-flutter build appbundle --release --dart-define-from-file=config/revenuecat.json
+flutter build appbundle --release
 ```
 
-Leave out the last flag until `config/revenuecat.json` exists. See
+The RevenueCat key is built in. See
 [release signing](docs/SUBSCRIPTIONS.md#2-release-signing).
 
 ## Recitation audio (Cloudflare R2)
@@ -115,32 +115,55 @@ call `ensurePro`, which opens the paywall.
 
 ### Payments
 
-Which checkout a build uses follows from the keys it is given
-(`BillingSetup.resolve`):
+The app's public Android key is built in (`AppConfig`), so **every build takes
+payments through Google Play**, `flutter run` included. Which checkout a build
+uses follows from the keys it ends up with (`BillingSetup.resolve`):
 
-| Build | Keys given | Checkout |
+| Build | Keys | Checkout |
 | --- | --- | --- |
-| Debug | none | The app's pretend checkout: pay, decline or cancel |
+| Debug or release | The built-in Android key | Google Play. Licence testers are not charged |
 | Debug | Test Store key | [RevenueCat Test Store](https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store) |
-| Debug | store key only | The real store (use sandbox or licence testers) |
-| Release | store key | The real store |
-| Release | none, or a test key | Nothing can be bought |
+| Debug | Android key emptied | The app's pretend checkout: pay, decline or cancel |
+| Release | Android key emptied, or a test key | Nothing can be bought |
+
+Keys are replaced for one run with `--dart-define-from-file=config/revenuecat.json`
+or `--dart-define`. For the pretend checkout, for example, on a device without
+Google Play:
+
+```
+flutter run --dart-define=REVENUECAT_ANDROID_KEY=
+```
 
 *Settings > Sakina Pro > End test subscription* locks the pretend purchase again.
+
+**Trying Google Play payments on a device**
+
+* Sign in to Google Play with a licence tester (*Play Console > Manage account >
+  Play apps settings > Monetization settings > License testing*). Your own
+  developer account counts as one. **Any other account pays real money.**
+* The device needs Google Play and the Play Store app. The package name must be
+  `com.fynux.sakina`.
+* Google refuses a purchase ("This version of the application is not configured
+  for billing") unless the app is signed with your upload key and its version
+  number (the `+` part of `version` in `pubspec.yaml`) is one you have uploaded to
+  a Play track. With `android/key.properties` in place, debug builds are signed
+  with that key; without it they are not and cannot buy. Run the version you
+  uploaded, or upload the one you are testing.
+* A copy installed from Play, or from an earlier debug build, has another signing
+  key. Uninstall it first, which clears its saved data.
 
 ### Connecting RevenueCat
 
 Step by step, including Play Console: [docs/SUBSCRIPTIONS.md](docs/SUBSCRIPTIONS.md).
 In short:
 
-1. In RevenueCat, create an entitlement named `pro`, attach the store products
+1. In RevenueCat, create an entitlement named `sakina_swipe_pro`, attach the store products
    to it, and put them in the current offering as the Annual and Monthly
    packages. The paywall shows the store's own prices.
-2. Copy `config/revenuecat.example.json` to `config/revenuecat.json`, which is
-   gitignored, and fill in the **public** keys. Never put a secret `sk_` key
-   there; the app refuses it.
-3. `flutter run --dart-define-from-file=config/revenuecat.json`, and pass the
-   same flag to `flutter build`.
+2. Put the Android app's **public** key (`goog_…`) in `AppConfig`. Never put a
+   secret `sk_` key anywhere; the app refuses it.
+3. Optionally copy `config/revenuecat.example.json` to `config/revenuecat.json`,
+   which is gitignored, to replace keys for your own runs.
 
 ## Permissions
 
@@ -223,7 +246,7 @@ development starter set and need scholarly review before release.
 
 | Item       | State                                                               |
 | ---------- | ------------------------------------------------------------------- |
-| RevenueCat | Built; needs your keys (see *Connecting RevenueCat*)                |
+| RevenueCat | Connected to Google Play; App Store key not set                     |
 | Firebase   | Not used; reminders are local notifications                         |
 
 ## Before store release
@@ -242,7 +265,6 @@ development starter set and need scholarly review before release.
 - A custom domain for audio; the r2.dev address is rate-limited.
 - Create the upload key and back it up (see *Release build*).
 - Confirm you own the logo, or have the right to use it as a trade mark.
-- Terms of use and privacy policy links on the paywall.
 - Create the subscriptions in Play Console and App Store Connect, and test a
   real purchase, renewal, cancellation and restore with sandbox testers.
 - `purchases_flutter` still applies the Kotlin Gradle plugin, which a future

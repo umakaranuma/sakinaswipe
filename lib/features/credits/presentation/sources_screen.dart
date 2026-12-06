@@ -1,14 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/widgets/disc_tile.dart';
-import 'package:sakina_swipe/core/widgets/feedback.dart';
-import 'package:sakina_swipe/features/credits/data/link_opener.dart';
-import 'package:sakina_swipe/features/credits/domain/source_credit.dart';
 import 'package:sakina_swipe/features/credits/domain/source_credits.dart';
 import 'package:sakina_swipe/features/credits/presentation/licences_screen.dart';
+import 'package:sakina_swipe/features/credits/presentation/open_link.dart';
 import 'package:sakina_swipe/features/credits/presentation/widgets/intro_banner.dart';
 import 'package:sakina_swipe/features/credits/presentation/widgets/source_card.dart';
 
@@ -37,7 +34,7 @@ class SourcesScreen extends StatelessWidget {
             for (final credit in sourceCredits) ...[
               SourceCard(
                 credit: credit,
-                onOpen: (link) => unawaited(_open(context, link)),
+                onOpen: (link) => unawaited(openLink(context, link.url)),
               ),
               const SizedBox(height: AppSpacing.sm),
             ],
@@ -52,12 +49,5 @@ class SourcesScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _open(BuildContext context, SourceLink link) async {
-    final opened = await context.read<LinkOpener>().open(link.url);
-    if (!opened && context.mounted) {
-      showMessage(context, 'Could not open ${link.url}');
-    }
   }
 }

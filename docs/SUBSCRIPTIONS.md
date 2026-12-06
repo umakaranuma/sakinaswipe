@@ -18,7 +18,7 @@ App ──► RevenueCat SDK ──► Google Play Billing      (the user pays G
  ▲              │
  │              ▼
  └──── RevenueCat server ◄──► Google Play
-        "is `pro` active?"     service account: RevenueCat reads purchases
+        "is Pro active?"       service account: RevenueCat reads purchases
                                notifications:   Google reports changes
 ```
 
@@ -29,7 +29,7 @@ These names must match exactly:
 | Subscription `sakina_pro` | |
 | Base plan `annual` | Product `sakina_pro:annual`, in package **Annual** |
 | Base plan `monthly` | Product `sakina_pro:monthly`, in package **Monthly** |
-| | Both products attached to entitlement `pro` |
+| | Both products attached to entitlement `sakina_swipe_pro` |
 | | Both packages in offering `default`, set as the default |
 | Package name `com.fynux.sakina` | Google Play app in the project |
 
@@ -39,9 +39,10 @@ No Play Console setup is needed. Purchases are simulated, in debug builds only.
 
 1. Create an account and a project at <https://app.revenuecat.com>. A new project
    comes with a Test Store.
-2. **Product catalog > Entitlements > New entitlement**: identifier `pro`.
+2. **Product catalog > Entitlements > New entitlement**: identifier
+   `sakina_swipe_pro`. A new project may already have it.
 3. **Product catalog > Products**: in the Test Store, have one yearly and one
-   monthly subscription. Attach both to `pro`.
+   monthly subscription. Attach both to `sakina_swipe_pro`.
 4. **Product catalog > Offerings**: offering `default` with an **Annual** and a
    **Monthly** package holding those products. Make it the default offering.
 5. Copy the Test Store key (`test_…`) from **API keys**.
@@ -80,9 +81,9 @@ python tool/create_upload_key.py --generate-password
 Leave out `--generate-password` to choose the password yourself.
 
 It saves the key as `android/sakina-upload.jks` and writes
-`android/key.properties`. Git ignores both. Gradle signs release builds with
-that key. Without the file, `flutter run --release` falls back to the debug key
-and `flutter build appbundle` stops with an error.
+`android/key.properties`. Git ignores both. Gradle signs release and debug builds
+with that key, because Google Play only sells to a build signed with it. Without the file, `flutter run` falls back to the debug key, which cannot
+buy, and `flutter build appbundle` stops with an error.
 
 Because Git ignores them, a fresh clone does not have these files, and
 `git clean -x` or deleting the project folder removes them. Back up the key file
@@ -204,30 +205,30 @@ the project.
 
 1. **Product catalog > Products**: import or add `sakina_pro:annual` and
    `sakina_pro:monthly` for the Google Play app.
-2. **Entitlements > `pro`**: attach both.
+2. **Entitlements > `sakina_swipe_pro`**: attach both.
 3. **Offerings > `default`**: add `sakina_pro:annual` to the **Annual** package
    and `sakina_pro:monthly` to the **Monthly** package. It must be the default
    offering.
 
-## Part D: put the key in the project
+## Part D: the key in the project
 
-### 13. Key file and final build
+### 13. Public key and final build
 
-1. If `config/revenuecat.json` does not exist yet:
+The Google Play app's public key (`goog_…`, from **Apps > Sakina Swipe (Play
+Store) > Public API Key**) is built into `lib/core/config/app_config.dart`, next
+to the entitlement name, which must match your entitlement's identifier
+(`sakina_swipe_pro`). Every build, `flutter run` included, therefore takes
+payments through Google Play. No key file is needed.
 
-   ```powershell
-   Copy-Item config/revenuecat.example.json config/revenuecat.json
-   ```
+Raise the number after `+` in `pubspec.yaml`, then build and upload to internal
+testing as in step 3:
 
-2. In RevenueCat, **API keys**: copy the Google Play app's public key
-   (`goog_…`) into `REVENUECAT_ANDROID_KEY`. Leave `REVENUECAT_ENTITLEMENT`
-   as `pro`.
-3. Raise the number after `+` in `pubspec.yaml`, then build and upload to
-   internal testing as in step 3:
+```powershell
+flutter build appbundle --release
+```
 
-   ```powershell
-   flutter build appbundle --release --dart-define-from-file=config/revenuecat.json
-   ```
+To replace a key for one run, or to get the pretend checkout, see *Payments* in
+the [README](../README.md#payments).
 
 ## Part E: test real purchases
 
@@ -259,22 +260,22 @@ most six times.
 | No plans, or an error loading them | Base plans not active, offering not default, or credentials still pending |
 | "Invalid Play Store credentials" | Wait up to 36 hours; check the four permissions |
 | Item not available | The tester has not accepted the opt-in link, or the country is not selected |
-| Nothing can be bought in a release | Built without `--dart-define-from-file`, or the `goog_` key is empty |
-| Debug build ignores the real store | Empty `REVENUECAT_TEST_KEY`; a debug build prefers it |
+| Nothing can be bought in a release | The built-in `goog_` key was removed, or emptied with `--dart-define=REVENUECAT_ANDROID_KEY=` |
+| Debug build ignores the real store | A `REVENUECAT_TEST_KEY` is set (for example in `config/revenuecat.json`); a debug build prefers it |
+| "Not configured for billing" or `DEVELOPER_ERROR` | The build is signed with another key, or its version number was never uploaded to a Play track |
+| Install from the computer fails | The copy installed earlier is signed with another key: uninstall it first |
 
 ## Keys: what may go where
 
 | Key | In the app? |
 | --- | --- |
-| `goog_…` public key | Yes |
+| `goog_…` public key | Yes, built into `AppConfig` |
 | `test_…` Test Store key | Debug builds only |
 | `sk_…` secret key | **Never** |
 | `revenuecat-key.json`, upload key, passwords | **Never**, and never in Git |
 
 ## Before sending the app for review
 
-* Link the Privacy Policy and Terms inside the app: the paywall links are not
-  connected yet.
 * Add a reviewer access code for Google (see
   [PLAY_STORE.md](PLAY_STORE.md#6-app-content-forms)).
 
