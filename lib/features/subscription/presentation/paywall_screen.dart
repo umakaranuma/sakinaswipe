@@ -10,6 +10,8 @@ import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/chips.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
+import 'package:sakina_swipe/features/auth/application/auth_controller.dart';
+import 'package:sakina_swipe/features/auth/presentation/sign_in_screen.dart';
 import 'package:sakina_swipe/features/credits/presentation/open_link.dart';
 import 'package:sakina_swipe/features/subscription/application/pro_controller.dart';
 import 'package:sakina_swipe/features/subscription/domain/pro_feature.dart';
@@ -158,6 +160,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   Widget _footer(SubscriptionPlan? selected) {
+    final isSignedIn = context.watch<AuthController>().isSignedIn;
+
     Widget link(String label, VoidCallback? onPressed) => TextButton(
       onPressed: onPressed,
       child: Text(label, style: AppTypography.bodySm),
@@ -170,10 +174,24 @@ class _PaywallScreenState extends State<PaywallScreen> {
       ),
       child: Column(
         children: [
+          if (!isSignedIn)
+            const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Text(
+                'Sign in or create a free account to subscribe, so Sakina '
+                'Pro stays with you on every device.',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySm,
+              ),
+            ),
           PrimaryButton(
-            label: selected?.callToAction ?? 'Continue',
+            label: isSignedIn
+                ? selected?.callToAction ?? 'Continue'
+                : 'Sign in to continue',
             isBusy: _isBusy,
-            onPressed: selected == null
+            onPressed: !isSignedIn
+                ? () => unawaited(SignInScreen.open(context))
+                : selected == null
                 ? null
                 : () => _run(() => _pro.purchase(selected)),
           ),

@@ -52,12 +52,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            // Google Play only sells to a build signed with the key it knows
-            // (error "not configured for billing"), so a debug build uses the
-            // upload key too when there is one.
-            uploadKey?.let { signingConfig = signingConfigs.getByName("release") }
-        }
         release {
             // Without the upload key, the debug key keeps `flutter run --release`
             // working. App bundles are refused below.

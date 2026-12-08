@@ -1,12 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_swipe/core/config/app_config.dart';
+import 'package:sakina_swipe/features/auth/domain/account.dart';
+import 'package:sakina_swipe/features/subscription/application/pro_controller.dart';
 import 'package:sakina_swipe/features/subscription/data/designed_plans.dart';
 import 'package:sakina_swipe/features/subscription/data/local_test_subscription_service.dart';
+import 'package:sakina_swipe/features/subscription/data/unavailable_subscription_service.dart';
 import 'package:sakina_swipe/features/subscription/domain/billing_setup.dart';
 import 'package:sakina_swipe/features/subscription/domain/pro_status.dart';
 import 'package:sakina_swipe/features/subscription/domain/subscription_plan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/fakes.dart';
 import '../../support/test_dependencies.dart';
 
 void main() {
@@ -100,4 +105,47 @@ void main() {
       expect(service().status.value.isPro, isFalse);
     });
   });
+
+  group('ProController', () {
+    test('only a signed-in user can buy or restore', () async {
+      final accounts = ValueNotifier<Account?>(null);
+      final pro = ProController(
+        LocalTestSubscriptionService(
+          preferences: await emptyPreferences(),
+          checkout: (_) async => TestCheckoutResult.paid,
+        ),
+        accounts: accounts,
+      );
+
+      expect(
+        await pro.purchase(designedPlans.first),
+        PurchaseOutcome.signInRequired,
+      );
+      expect(await pro.restore(), PurchaseOutcome.signInRequired);
+      expect(pro.isPro, isFalse);
+
+      accounts.value = FakeAuthService.defaultAccount;
+      expect(await pro.purchase(designedPlans.first), PurchaseOutcome.success);
+    });
+
+    test('billing follows whoever is signed in', () async {
+      final accounts = ValueNotifier<Account?>(FakeAuthService.defaultAccount);
+      final billing = _RecordingBilling();
+      final pro = ProController(billing, accounts: accounts);
+
+      await pro.start();
+      accounts.value = null;
+      accounts.value = const Account(id: 'user-2', email: 'two@test.dev');
+
+      expect(billing.users, ['user-1', null, 'user-2']);
+    });
+  });
+}
+
+/// Remembers whom billing was told about.
+class _RecordingBilling extends UnavailableSubscriptionService {
+  final users = <String?>[];
+
+  @override
+  Future<void> identify(String? userId) async => users.add(userId);
 }

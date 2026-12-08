@@ -9,6 +9,10 @@ import 'package:sakina_swipe/features/audio/application/recitation_controller.da
 import 'package:sakina_swipe/features/audio/data/recitation_cache.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_player.dart';
 import 'package:sakina_swipe/features/audio/domain/recitation_source.dart';
+import 'package:sakina_swipe/features/auth/application/auth_controller.dart';
+import 'package:sakina_swipe/features/auth/data/auth_service.dart';
+import 'package:sakina_swipe/features/auth/data/supabase_auth_service.dart';
+import 'package:sakina_swipe/features/auth/data/unavailable_auth_service.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/data/bookmark_repository.dart';
 import 'package:sakina_swipe/features/content/data/card_repository.dart';
@@ -41,6 +45,7 @@ import 'package:sakina_swipe/features/subscription/data/unavailable_subscription
 import 'package:sakina_swipe/features/subscription/domain/billing_setup.dart';
 import 'package:sakina_swipe/features/subscription/presentation/test_checkout_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Composition root: the only place that picks concrete implementations.
 Future<AppDependencies> bootstrap() async {
@@ -50,7 +55,11 @@ Future<AppDependencies> bootstrap() async {
   final catalog = await AssetCardRepository().loadCatalog();
   final scheduler = LocalNotificationScheduler();
   final navigatorKey = GlobalKey<NavigatorState>();
-  final pro = ProController(_billing(preferences, navigatorKey));
+  final accounts = await _accounts();
+  final pro = ProController(
+    _billing(preferences, navigatorKey),
+    accounts: accounts.account,
+  );
   // Must not delay or block the first frame.
   unawaited(pro.start());
   final dailyWidget = DailyWidgetSync(
@@ -85,6 +94,7 @@ Future<AppDependencies> bootstrap() async {
     catalog: catalog,
     navigatorKey: navigatorKey,
     pro: pro,
+    auth: AuthController(accounts),
     dailyWidget: dailyWidget,
     history: HistoryController(
       repository: HistoryRepository(preferences),
@@ -112,6 +122,22 @@ Future<AppDependencies> bootstrap() async {
     licences: RegistryLicenceRepository(),
     shareGateway: const PlatformShareGateway(),
   );
+}
+
+/// Accounts live in Supabase when this build knows the project, and nowhere
+/// otherwise.
+Future<AuthService> _accounts() async {
+  if (!AppConfig.hasSupabase) return UnavailableAuthService();
+  try {
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      publishableKey: AppConfig.supabasePublishableKey,
+    );
+    return SupabaseAuthService(Supabase.instance.client);
+  } on Exception catch (error) {
+    debugPrint('Accounts are unavailable: $error');
+    return UnavailableAuthService();
+  }
 }
 
 /// Chooses how this build takes payments, from the keys it was built with.

@@ -4,6 +4,9 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_cache.dart';
 import 'package:sakina_swipe/features/audio/data/recitation_player.dart';
+import 'package:sakina_swipe/features/auth/data/auth_service.dart';
+import 'package:sakina_swipe/features/auth/domain/account.dart';
+import 'package:sakina_swipe/features/auth/domain/auth_problem.dart';
 import 'package:sakina_swipe/features/credits/data/link_opener.dart';
 import 'package:sakina_swipe/features/daily_widget/data/home_widget_gateway.dart';
 import 'package:sakina_swipe/features/daily_widget/domain/widget_entry.dart';
@@ -156,6 +159,82 @@ class FakeDuaBookRepository implements DuaBookRepository {
 
   @override
   Future<DuaBook> load() => Future.value(book);
+}
+
+/// Accounts kept in memory. The emailed code is always [code].
+class FakeAuthService implements AuthService {
+  FakeAuthService({Account? signedIn}) : _account = ValueNotifier(signedIn);
+
+  static const code = '123456';
+  static const defaultAccount = Account(id: 'user-1', email: 'reader@test.dev');
+
+  final ValueNotifier<Account?> _account;
+
+  /// Email to password, for the people who finished creating an account.
+  final passwords = <String, String>{};
+  final sentCodes = <(String, CodePurpose)>[];
+  var deleted = false;
+
+  /// Makes the next step fail with this problem.
+  AuthProblem? failNext;
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  ValueListenable<Account?> get account => _account;
+
+  void _maybeFail() {
+    if (failNext case final problem?) {
+      failNext = null;
+      throw AuthFailure(problem);
+    }
+  }
+
+  @override
+  Future<void> sendCode(String email, CodePurpose purpose) async {
+    _maybeFail();
+    sentCodes.add((email, purpose));
+  }
+
+  @override
+  Future<void> verifyCode(
+    String email,
+    String code,
+    CodePurpose purpose,
+  ) async {
+    _maybeFail();
+    if (code != FakeAuthService.code) {
+      throw const AuthFailure(AuthProblem.invalidCode);
+    }
+    _account.value = Account(id: 'user-$email', email: email);
+  }
+
+  @override
+  Future<void> setPassword(String password) async {
+    _maybeFail();
+    passwords[_account.value!.email] = password;
+  }
+
+  @override
+  Future<void> signIn(String email, String password) async {
+    _maybeFail();
+    if (passwords[email] != password) {
+      throw const AuthFailure(AuthProblem.invalidCredentials);
+    }
+    _account.value = Account(id: 'user-$email', email: email);
+  }
+
+  @override
+  Future<void> signOut() async => _account.value = null;
+
+  @override
+  Future<void> deleteAccount() async {
+    _maybeFail();
+    deleted = true;
+    passwords.remove(_account.value?.email);
+    _account.value = null;
+  }
 }
 
 class FakeLinkOpener implements LinkOpener {

@@ -2,7 +2,7 @@ name: sakina_swipe
 description: "Sakina Swipe: a calm vertical-swipe feed for daily Duas, Adhkar and short Hadith."
 publish_to: 'none'
 
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.12.2
@@ -36,6 +36,7 @@ dependencies:
   scrollable_positioned_list: ^0.3.8
   url_launcher: ^6.3.3
   purchases_flutter: 9.16.1
+  supabase_flutter: ^2.18.3
 
 dev_dependencies:
   flutter_test:

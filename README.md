@@ -29,7 +29,7 @@ python tool/create_upload_key.py --generate-password
 flutter build appbundle --release
 ```
 
-The RevenueCat key is built in. See
+The public RevenueCat key and Supabase values are built in. Signing is explained in
 [release signing](docs/SUBSCRIPTIONS.md#2-release-signing).
 
 ## Recitation audio (Cloudflare R2)
@@ -143,14 +143,24 @@ flutter run --dart-define=REVENUECAT_ANDROID_KEY=
   developer account counts as one. **Any other account pays real money.**
 * The device needs Google Play and the Play Store app. The package name must be
   `com.fynux.sakina`.
-* Google refuses a purchase ("This version of the application is not configured
-  for billing") unless the app is signed with your upload key and its version
-  number (the `+` part of `version` in `pubspec.yaml`) is one you have uploaded to
-  a Play track. With `android/key.properties` in place, debug builds are signed
-  with that key; without it they are not and cannot buy. Run the version you
-  uploaded, or upload the one you are testing.
-* A copy installed from Play, or from an earlier debug build, has another signing
-  key. Uninstall it first, which clears its saved data.
+* Google Play re-signs every published build with its own key (Play App Signing),
+  and only sells to a build carrying that key. A build made on your computer, in
+  any mode, is refused with `DEVELOPER_ERROR` ("not configured for billing" or
+  "ensure the app is signed correctly"). The prices still load, because those
+  come from RevenueCat. To test real purchases, install the build **from Play**
+  (internal testing, as a licence tester).
+* Uninstall a local build before installing from Play, and the other way round:
+  the two are signed with different keys.
+
+### Accounts
+
+Only signed-in users can buy or restore Pro; everything else needs no account.
+Accounts are on Supabase: the user gives an email, enters the code emailed to it,
+and then chooses a password. Forgetting the password works the same way. The
+account's id is also the RevenueCat user, so Pro follows the user to any device.
+Setup, including the three email templates and the delete-account function, is in
+[docs/ACCOUNTS.md](docs/ACCOUNTS.md). The project's public URL and key are built
+into `AppConfig`.
 
 ### Connecting RevenueCat
 
@@ -247,6 +257,7 @@ development starter set and need scholarly review before release.
 | Item       | State                                                               |
 | ---------- | ------------------------------------------------------------------- |
 | RevenueCat | Connected to Google Play; App Store key not set                     |
+| Supabase   | Connected for accounts (docs/ACCOUNTS.md)                          |
 | Firebase   | Not used; reminders are local notifications                         |
 
 ## Before store release

@@ -65,7 +65,7 @@ placeholders. Choose the real ones in Play Console.
   (Hisnul Muslim)* by Greentech (4.9) and *Dhikr & Dua* by Life With Allah
   (4.9). Do not expect to rank for "dua" at launch.
 * **Where this app differs:** a one-card swipe feed, the Quran and Hisn
-  al-Muslim in one calm reader, no ads and no account.
+  al-Muslim in one calm reader, no ads, and no account needed to read.
 * **Common elsewhere, missing here:** calculated prayer times, a tasbih counter
   and more languages. See [ROADMAP.md](ROADMAP.md).
 
@@ -193,7 +193,7 @@ emulator into `store/play/raw/`, adjust the headlines in
 | --- | --- |
 | Privacy policy | The public address of `privacy.html` |
 | Ads | No |
-| Sign-in details (app access) | **Yes**, part of the app is restricted: there is no login, but Pro needs a subscription |
+| Sign-in details (app access) | **Yes**, part of the app is restricted: Pro needs a signed-in account and a subscription. Give the reviewer account |
 | Content rating | Answer the questionnaire truthfully; there is no violence, gambling or user chat |
 | Target audience | 13 and older (including children adds the Families rules) |
 | Financial features | None |
@@ -202,27 +202,33 @@ emulator into `store/play/raw/`, adjust the headlines in
 
 Google's reviewers do not buy subscriptions or use free trials, so they need
 another way into Pro. **The app has none yet:** add a reviewer access code before
-submitting. Then add one instruction, with no username or password:
+submitting, and put these lines in Play's instructions field, next to the
+username and password of the reviewer account:
 
 ```
-No account or login is needed. Reading, prayers and reminders are open to everyone.
-Streaks & history, four reading themes, images without watermark and the home-screen widget need Sakina Pro.
-To unlock them without buying: Settings > Sakina Pro > Reviewer access, then enter [CODE].
+Reading, prayers and reminders need no account.
+Streaks & history, four reading themes, images without watermark and the home-screen widget need Sakina Pro, which only a signed-in user can buy.
+To sign in: Settings > Account > Sign in, then use the email and password above.
 ```
+
+Create that reviewer account first (docs/ACCOUNTS.md, *Reviewer account*): a real
+email address you control, with a password, and Play's own instructions field
+holds the credentials. A reviewer cannot receive the emailed code of a new
+account, so give a ready account and do not ask them to register.
 
 Keep the code out of Git, the store listing and screenshots.
 
 ### Data safety
 
-Prayer ticks, history, bookmarks and settings stay on the phone. Once RevenueCat
-is connected, declare:
+Prayer ticks, history, bookmarks and settings stay on the phone. With accounts
+(Supabase) and RevenueCat connected, declare:
 
 | Question | Answer |
 | --- | --- |
-| Data collected | Financial info: purchase history. Device or other IDs: the random installation ID RevenueCat creates |
+| Data collected | Personal info: email address, user IDs (the account). Financial info: purchase history. Device or other IDs: the installation ID RevenueCat creates |
 | Collected or shared | Collected only (RevenueCat is a service provider) |
 | Required or optional | Required |
-| Purposes | App functionality, analytics |
+| Purposes | App functionality, account management (email, user ID); app functionality, analytics (the rest) |
 | Processed only in memory | No |
 | Encrypted in transit | Yes |
 
@@ -231,6 +237,12 @@ Check this against
 and any warning Play Console shows. That guide requires only purchase history;
 the ID is declared too because Google's definition of *Device or other IDs*
 includes installation IDs. The app removes the advertising ID.
+
+**Account deletion.** Because the app creates accounts, Play asks for a way to
+delete one. In *App content > Data deletion* give the in-app route (Settings >
+Account > Delete account) and this web address:
+`https://fynux-web.vercel.app/sakina-swipe/privacy.html#delete-account`.
+Declare that deleted data is removed, except what law requires to be kept.
 
 ## 7. Before you submit
 

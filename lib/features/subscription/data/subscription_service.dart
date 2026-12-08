@@ -13,6 +13,11 @@ abstract interface class SubscriptionService {
   /// Connects to billing and brings [status] up to date. Never throws.
   Future<void> start();
 
+  /// Ties purchases to the signed-in user [userId], or to nobody when `null`.
+  /// What the user has paid for then follows the account to other devices.
+  /// Never throws.
+  Future<void> identify(String? userId);
+
   /// The plans on offer, recommended first. Throws if they cannot be loaded.
   Future<List<SubscriptionPlan>> loadPlans();
 

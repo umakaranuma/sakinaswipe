@@ -10,6 +10,7 @@ extension PurchaseFeedback on PurchaseOutcome {
       'Your payment is pending. Pro unlocks once it clears.',
     PurchaseOutcome.nothingToRestore => 'No previous purchase found.',
     PurchaseOutcome.unavailable => 'Purchases are not available yet.',
+    PurchaseOutcome.signInRequired => 'Sign in to buy or restore Sakina Pro.',
     PurchaseOutcome.failed =>
       'The payment did not go through. Please try again.',
   };

@@ -81,9 +81,9 @@ python tool/create_upload_key.py --generate-password
 Leave out `--generate-password` to choose the password yourself.
 
 It saves the key as `android/sakina-upload.jks` and writes
-`android/key.properties`. Git ignores both. Gradle signs release and debug builds
-with that key, because Google Play only sells to a build signed with it. Without the file, `flutter run` falls back to the debug key, which cannot
-buy, and `flutter build appbundle` stops with an error.
+`android/key.properties`. Git ignores both. Gradle signs release builds with
+that key. Without the file, `flutter run --release` falls back to the debug key and
+`flutter build appbundle` stops with an error.
 
 Because Git ignores them, a fresh clone does not have these files, and
 `git clean -x` or deleting the project folder removes them. Back up the key file
@@ -227,6 +227,9 @@ testing as in step 3:
 flutter build appbundle --release
 ```
 
+Only a signed-in user can buy; the accounts are set up in
+[ACCOUNTS.md](ACCOUNTS.md).
+
 To replace a key for one run, or to get the pretend checkout, see *Payments* in
 the [README](../README.md#payments).
 
@@ -262,7 +265,7 @@ most six times.
 | Item not available | The tester has not accepted the opt-in link, or the country is not selected |
 | Nothing can be bought in a release | The built-in `goog_` key was removed, or emptied with `--dart-define=REVENUECAT_ANDROID_KEY=` |
 | Debug build ignores the real store | A `REVENUECAT_TEST_KEY` is set (for example in `config/revenuecat.json`); a debug build prefers it |
-| "Not configured for billing" or `DEVELOPER_ERROR` | The build is signed with another key, or its version number was never uploaded to a Play track |
+| `DEVELOPER_ERROR` when paying ("not configured for billing", "ensure the app is signed correctly") | Normal for a build made on your computer: Play only sells to the copy it signed. Install from Play (internal testing). "Ensure the specific App version has been published" means that version number is not live on a track |
 | Install from the computer fails | The copy installed earlier is signed with another key: uninstall it first |
 
 ## Keys: what may go where

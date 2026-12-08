@@ -18,6 +18,9 @@ class UnavailableSubscriptionService implements SubscriptionService {
   Future<void> start() async {}
 
   @override
+  Future<void> identify(String? userId) async {}
+
+  @override
   Future<List<SubscriptionPlan>> loadPlans() async => designedPlans;
 
   @override

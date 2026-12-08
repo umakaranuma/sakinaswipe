@@ -32,6 +32,9 @@ void main() {
         preferences: await emptyPreferences(),
         checkout: (_) async => TestCheckoutResult.paid,
       ),
+      accounts: FakeAuthService(
+        signedIn: FakeAuthService.defaultAccount,
+      ).account,
     );
     final gateway = FakeHomeWidgetGateway();
     final sync = DailyWidgetSync(pro: pro, gateway: gateway, entries: entries);

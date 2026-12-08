@@ -15,6 +15,7 @@ import 'package:sakina_swipe/features/reader/presentation/card_detail_screen.dar
 import 'package:sakina_swipe/features/share/presentation/widgets/share_canvas.dart';
 
 import 'support/fakes.dart';
+import 'support/gestures.dart';
 import 'support/test_dependencies.dart';
 
 void main() {
@@ -25,12 +26,13 @@ void main() {
     WidgetTester tester, {
     bool onboarded = true,
     TestBilling? billing,
+    FakeAuthService? accounts,
   }) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    dependencies = await testDependencies(billing: billing);
+    dependencies = await testDependencies(billing: billing, accounts: accounts);
     if (onboarded) await dependencies.settings.completeOnboarding();
     await tester.pumpWidget(SakinaApp(dependencies: dependencies));
     await tester.pumpAndSettle();
@@ -619,22 +621,6 @@ void main() {
     );
     expect(find.textContaining('1 of 5 prayed'), findsOneWidget);
   });
-}
-
-/// Scrolls to something and taps it.
-Future<void> reveal(
-  WidgetTester tester,
-  Finder finder, {
-  Finder? within,
-}) async {
-  final page = within == null
-      ? find.byType(Scrollable)
-      : find.descendant(of: within, matching: find.byType(Scrollable));
-  await tester.scrollUntilVisible(finder, 200, scrollable: page.first);
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
 }
 
 /// A narration, a repeat group, two speakers and a text with a gap.

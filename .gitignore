@@ -4,6 +4,7 @@
 !.env.example
 # RevenueCat keys of this checkout. See config/revenuecat.example.json.
 /config/revenuecat.json
+/config/supabase.json
 
 # Miscellaneous
 *.class

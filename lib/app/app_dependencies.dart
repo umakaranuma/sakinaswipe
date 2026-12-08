@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:sakina_swipe/features/audio/application/downloads_controller.dart';
 import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
+import 'package:sakina_swipe/features/auth/application/auth_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
 import 'package:sakina_swipe/features/credits/data/licence_repository.dart';
@@ -35,6 +36,7 @@ class AppDependencies {
     required this.reminders,
     required this.shareGateway,
     required this.pro,
+    required this.auth,
     required this.history,
     required this.dailyWidget,
     required this.navigatorKey,
@@ -55,6 +57,7 @@ class AppDependencies {
   final RemindersController reminders;
   final ShareGateway shareGateway;
   final ProController pro;
+  final AuthController auth;
   final HistoryController history;
   final DailyWidgetSync dailyWidget;
 

@@ -7,7 +7,12 @@ class RevenueCatChannel {
   static const _channel = MethodChannel('purchases_flutter');
   static const _date = '2026-01-15T08:00:00Z';
 
+  static const anonymousId = r'$RCAnonymousID:test';
+
   var isEntitled = false;
+
+  /// Whom purchases belong to now.
+  var userId = anonymousId;
   PlatformException? purchaseError;
 
   /// What the SDK was configured with.
@@ -30,6 +35,17 @@ class RevenueCatChannel {
         setup = call.arguments as Map<Object?, Object?>;
         return null;
       case 'getCustomerInfo' || 'restorePurchases':
+        return _customerInfo;
+      case 'getAppUserID':
+        return userId;
+      case 'isAnonymous':
+        return userId.startsWith(r'$RCAnonymousID');
+      case 'logIn':
+        userId =
+            (call.arguments as Map<Object?, Object?>)['appUserID']! as String;
+        return {'customerInfo': _customerInfo, 'created': false};
+      case 'logOut':
+        userId = anonymousId;
         return _customerInfo;
       case 'getOfferings':
         return _offerings;

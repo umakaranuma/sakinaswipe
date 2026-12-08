@@ -36,5 +36,8 @@ enum PurchaseOutcome {
 
   /// Billing is not connected in this build.
   unavailable,
+
+  /// Only signed-in users can buy or restore.
+  signInRequired,
   failed,
 }

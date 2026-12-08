@@ -7,6 +7,7 @@ import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/features/audio/domain/recitation_credit.dart';
 import 'package:sakina_swipe/features/audio/presentation/downloads_screen.dart';
+import 'package:sakina_swipe/features/auth/presentation/widgets/account_section.dart';
 import 'package:sakina_swipe/features/credits/presentation/licences_screen.dart';
 import 'package:sakina_swipe/features/credits/presentation/open_link.dart';
 import 'package:sakina_swipe/features/credits/presentation/sources_screen.dart';
@@ -56,6 +57,8 @@ class SettingsScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: ReminderTile(slot: slot),
               ),
+            const SectionHeader(title: 'Account'),
+            const AccountSection(),
             const SectionHeader(title: 'Sakina Pro'),
             const ProSection(),
             const SectionHeader(title: 'Storage & about'),

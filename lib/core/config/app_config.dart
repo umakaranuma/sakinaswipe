@@ -39,6 +39,21 @@ abstract final class AppConfig {
   );
   static const revenueCatIosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
 
+  /// The Supabase project that holds the accounts. Both values are public: the
+  /// publishable key only allows what the project's rules allow. The secret
+  /// and `service_role` keys never belong here.
+  ///
+  /// Override per build with `--dart-define-from-file=config/supabase.json`.
+  static const supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://wzmpunfqmycleriwgogl.supabase.co',
+  );
+  static const supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: 'sb_publishable_oq1TcHnD5QO78sxwZ7LuXA_g7NAz_Ig',
+  );
+  static const hasSupabase = supabaseUrl != '' && supabasePublishableKey != '';
+
   /// The RevenueCat entitlement that unlocks Sakina Pro.
   static const proEntitlement = String.fromEnvironment(
     'REVENUECAT_ENTITLEMENT',

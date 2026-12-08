@@ -6,6 +6,7 @@ import 'package:sakina_swipe/app/app_dependencies.dart';
 import 'package:sakina_swipe/features/audio/application/downloads_controller.dart';
 import 'package:sakina_swipe/features/audio/application/recitation_controller.dart';
 import 'package:sakina_swipe/features/audio/domain/recitation_source.dart';
+import 'package:sakina_swipe/features/auth/application/auth_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/data/bookmark_repository.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
@@ -87,13 +88,20 @@ SubscriptionService localTestBilling(
 );
 
 /// The real app graph with platform boundaries replaced by fakes. Without
-/// [billing] nothing can be bought, as in a release without store keys.
-Future<AppDependencies> testDependencies({TestBilling? billing}) async {
+/// [billing] nothing can be bought, as in a release without store keys. The
+/// user is signed in unless [accounts] says otherwise.
+Future<AppDependencies> testDependencies({
+  TestBilling? billing,
+  FakeAuthService? accounts,
+}) async {
   final preferences = await emptyPreferences();
   final navigatorKey = GlobalKey<NavigatorState>();
+  final authService =
+      accounts ?? FakeAuthService(signedIn: FakeAuthService.defaultAccount);
   final pro = ProController(
     billing?.call(preferences, navigatorKey) ??
         UnavailableSubscriptionService(),
+    accounts: authService.account,
   );
   final catalog = loadBundledCatalog();
   final cache = FakeRecitationCache();
@@ -119,6 +127,7 @@ Future<AppDependencies> testDependencies({TestBilling? billing}) async {
     catalog: catalog,
     navigatorKey: navigatorKey,
     pro: pro,
+    auth: AuthController(authService),
     history: HistoryController(
       repository: HistoryRepository(preferences),
       prayers: prayers,

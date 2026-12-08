@@ -89,4 +89,31 @@ void main() {
     await billing.start();
     expect(billing.status.value.isPro, isFalse);
   });
+
+  test('purchases belong to the signed-in account', () async {
+    final billing = open();
+
+    await billing.identify('user-1');
+    expect(channel.setup?['appUserId'], 'user-1');
+    expect(channel.userId, 'user-1');
+
+    channel.isEntitled = true;
+    await billing.start();
+    expect(billing.status.value.isPro, isTrue);
+  });
+
+  test('signing out takes the membership away at once', () async {
+    final billing = open();
+    channel.isEntitled = true;
+    await billing.identify('user-1');
+    await billing.start();
+    expect(billing.status.value.isPro, isTrue);
+
+    await billing.identify(null);
+
+    expect(billing.status.value.isPro, isFalse);
+    expect(channel.userId, RevenueCatChannel.anonymousId);
+    await pumpEventQueue();
+    expect(open().status.value.isPro, isFalse);
+  });
 }

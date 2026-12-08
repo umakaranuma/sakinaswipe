@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -26,6 +27,7 @@ class RevenueCatSubscriptionService implements SubscriptionService {
   final SharedPreferences _preferences;
   final ValueNotifier<ProStatus> _status;
   final _packages = <String, Package>{};
+  String? _userId;
   late final _configured = Memoized(_configure);
 
   /// Shown until RevenueCat answers, so Pro users never start out locked.
@@ -49,6 +51,23 @@ class RevenueCatSubscriptionService implements SubscriptionService {
       _apply(await Purchases.getCustomerInfo());
     } on Exception catch (error) {
       debugPrint('Could not reach billing: $error');
+    }
+  }
+
+  @override
+  Future<void> identify(String? userId) async {
+    _userId = userId;
+    // Whoever signs out takes their membership with them, even when offline.
+    if (userId == null) _publish(ProStatus.free);
+    try {
+      await _configured();
+      if (userId == null) {
+        if (!await Purchases.isAnonymous) await Purchases.logOut();
+      } else if (await Purchases.appUserID != userId) {
+        _apply((await Purchases.logIn(userId)).customerInfo);
+      }
+    } on Exception catch (error) {
+      debugPrint('Could not switch billing user: $error');
     }
   }
 
@@ -97,6 +116,7 @@ class RevenueCatSubscriptionService implements SubscriptionService {
 
   Future<void> _configure() async {
     final configuration = PurchasesConfiguration(_setup.apiKey)
+      ..appUserID = _userId
       // The app has no ads, so no advertising identifier is collected.
       ..automaticDeviceIdentifierCollectionEnabled = false;
     await Purchases.configure(configuration);
@@ -104,10 +124,11 @@ class RevenueCatSubscriptionService implements SubscriptionService {
     Purchases.addCustomerInfoUpdateListener(_apply);
   }
 
-  void _apply(CustomerInfo info) {
-    final next = proStatusFrom(info, _entitlement);
+  void _apply(CustomerInfo info) => _publish(proStatusFrom(info, _entitlement));
+
+  void _publish(ProStatus next) {
     _status.value = next;
-    _preferences.setString(_cacheKey, jsonEncode(next.toJson()));
+    unawaited(_preferences.setString(_cacheKey, jsonEncode(next.toJson())));
   }
 
   static int _rank(Package package) => switch (package.packageType) {
