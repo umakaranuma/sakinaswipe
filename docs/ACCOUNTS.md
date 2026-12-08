@@ -162,10 +162,29 @@ flutter run --dart-define-from-file=config/supabase.json
 
 ## Reviewer account
 
-Google's reviewers cannot receive an emailed code, so give them a ready account:
-**Authentication > Users > Add user > Create new user**, an email address you
-control and a password, with *Auto Confirm User* on. Put its credentials in Play
-Console, *App content > App access*, and never in Git.
+Google's reviewers cannot receive an emailed code and do not buy subscriptions,
+so give them a ready account that already has Pro. Use an account made only for
+them, not your own: they see its data and may delete it.
+
+1. In Supabase, **Authentication > Users > Add user > Create new user**: an email
+   address you control and a password, with *Auto Confirm User* on.
+2. Sign in to that account once in the app, so RevenueCat learns about it.
+3. Copy the account's **UID** from **Authentication > Users**. It is the
+   RevenueCat App User ID.
+4. In RevenueCat, press **Ctrl+K** and paste the UID to open that customer. Do
+   not rely on the Customers lists: their default views show only people who have
+   made a purchase, and they refresh every two hours. In the **Entitlements** card
+   press **Grant**, choose `sakina_swipe_pro`, choose **Until date** and set a
+   date well past the review (a year or more), then press **Grant**.
+5. Close and reopen the app: Settings shows *Ends on* that date.
+
+A [granted entitlement](https://www.revenuecat.com/docs/dashboard-and-metrics/customer-profile)
+charges nothing and does not renew. Writing a row in the `subscriptions` table
+does **not** give Pro: the app asks RevenueCat, never that table.
+
+Put the credentials in Play Console, *App content > App access*, and never in
+Git. Before each release, check that the account still signs in and has Pro. A
+deleted and re-created account has a new UID, so grant it again.
 
 ## Test it
 

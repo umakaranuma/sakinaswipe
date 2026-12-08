@@ -11,6 +11,9 @@ class RevenueCatChannel {
 
   var isEntitled = false;
 
+  /// Whether the SDK still holds a copy from before Pro was granted.
+  var hasStaleCopy = false;
+
   /// Whom purchases belong to now.
   var userId = anonymousId;
   PlatformException? purchaseError;
@@ -20,6 +23,7 @@ class RevenueCatChannel {
 
   void install() {
     isEntitled = false;
+    hasStaleCopy = false;
     purchaseError = null;
     _messenger.setMockMethodCallHandler(_channel, _answer);
   }
@@ -36,6 +40,9 @@ class RevenueCatChannel {
         return null;
       case 'getCustomerInfo' || 'restorePurchases':
         return _customerInfo;
+      case 'invalidateCustomerInfoCache':
+        hasStaleCopy = false;
+        return null;
       case 'getAppUserID':
         return userId;
       case 'isAnonymous':
@@ -66,7 +73,7 @@ class RevenueCatChannel {
 
   Map<String, Object?> get _customerInfo {
     final entitlements = {
-      if (isEntitled)
+      if (isEntitled && !hasStaleCopy)
         'pro': {
           'identifier': 'pro',
           'isActive': true,

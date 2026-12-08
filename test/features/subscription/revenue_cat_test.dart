@@ -82,6 +82,18 @@ void main() {
     expect(await billing.restore(), PurchaseOutcome.success);
   });
 
+  test('access granted elsewhere shows at launch and on restore', () async {
+    channel
+      ..isEntitled = true
+      ..hasStaleCopy = true;
+    final launched = open();
+    await launched.start();
+    expect(launched.status.value.isPro, isTrue);
+
+    channel.hasStaleCopy = true;
+    expect(await open().restore(), PurchaseOutcome.success);
+  });
+
   test('a store that cannot be reached leaves the app free', () async {
     channel.remove();
     final billing = open();

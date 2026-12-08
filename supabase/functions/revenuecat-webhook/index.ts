@@ -11,6 +11,8 @@ const USER_ID =
 interface RevenueCatEvent {
   type: string;
   app_user_id?: string;
+  original_app_user_id?: string;
+  aliases?: string[];
   entitlement_ids?: string[] | null;
   product_id?: string;
   store?: string;
@@ -52,8 +54,14 @@ Deno.serve(async (request) => {
     return new Response("ok");
   }
 
-  const userId = event.app_user_id ?? "";
-  if (!USER_ID.test(userId) || !event.entitlement_ids?.includes(ENTITLEMENT)) {
+  // A customer first seen signed out is known by an anonymous ID too, and the
+  // account's ID may then be only one of the aliases.
+  const userId = [
+    event.app_user_id,
+    event.original_app_user_id,
+    ...(event.aliases ?? []),
+  ].find((id) => id && USER_ID.test(id));
+  if (!userId || !event.entitlement_ids?.includes(ENTITLEMENT)) {
     return new Response("ignored");
   }
 
@@ -76,7 +84,9 @@ Deno.serve(async (request) => {
   const { error } = await supabase.from("subscriptions").upsert({
     user_id: userId,
     is_active: !hasEnded && (expiresAt === null || expiresAt > new Date()),
-    will_renew: !hasEnded && event.type !== "CANCELLATION",
+    // A one-off purchase, which includes access granted by hand, never renews.
+    will_renew: !hasEnded &&
+      !["CANCELLATION", "NON_RENEWING_PURCHASE"].includes(event.type),
     product_id: event.product_id ?? null,
     store: event.store ?? null,
     environment: event.environment ?? null,

@@ -204,23 +204,20 @@ emulator into `store/play/raw/`, adjust the headlines in
 | Health | No health features |
 | News, government app | No |
 
-Google's reviewers do not buy subscriptions or use free trials, so they need
-another way into Pro. **The app has none yet:** add a reviewer access code before
-submitting, and put these lines in Play's instructions field, next to the
-username and password of the reviewer account:
+Google's reviewers do not buy subscriptions or use free trials, and cannot
+receive the emailed code of a new account. First make them an account that
+already has Pro ([ACCOUNTS.md](ACCOUNTS.md#reviewer-account)). Then enter its
+email and password in Play's sign-in details, with these lines in the
+instructions field:
 
 ```
 Reading, prayers and reminders need no account.
-Streaks & history, four reading themes, images without watermark and the home-screen widget need Sakina Pro, which only a signed-in user can buy.
 To sign in: Settings > Sign in or create an account, then use the email and password above.
+This account already has Sakina Pro (streaks & history, four reading themes, images without watermark and the home-screen widget), so no purchase is needed.
+To see the subscription screen, sign out first.
 ```
 
-Create that reviewer account first (docs/ACCOUNTS.md, *Reviewer account*): a real
-email address you control, with a password, and Play's own instructions field
-holds the credentials. A reviewer cannot receive the emailed code of a new
-account, so give a ready account and do not ask them to register.
-
-Keep the code out of Git, the store listing and screenshots.
+Keep the password out of Git, the store listing and screenshots.
 
 ### Data safety
 

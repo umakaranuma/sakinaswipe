@@ -279,8 +279,8 @@ most six times.
 
 ## Before sending the app for review
 
-* Add a reviewer access code for Google (see
-  [PLAY_STORE.md](PLAY_STORE.md#6-app-content-forms)).
+* Give Google's reviewers an account that already has Pro (see
+  [ACCOUNTS.md](ACCOUNTS.md#reviewer-account)).
 
 ## Sources
 

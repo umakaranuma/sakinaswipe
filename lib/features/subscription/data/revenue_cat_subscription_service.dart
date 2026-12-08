@@ -48,6 +48,7 @@ class RevenueCatSubscriptionService implements SubscriptionService {
   Future<void> start() async {
     try {
       await _configured();
+      await _skipCache();
       _apply(await Purchases.getCustomerInfo());
     } on Exception catch (error) {
       debugPrint('Could not reach billing: $error');
@@ -104,6 +105,7 @@ class RevenueCatSubscriptionService implements SubscriptionService {
   Future<PurchaseOutcome> restore() async {
     try {
       await _configured();
+      await _skipCache();
       _apply(await Purchases.restorePurchases());
       return _status.value.isPro
           ? PurchaseOutcome.success
@@ -123,6 +125,11 @@ class RevenueCatSubscriptionService implements SubscriptionService {
     // Renewals, expiries and purchases made elsewhere.
     Purchases.addCustomerInfoUpdateListener(_apply);
   }
+
+  /// Makes the next read ask RevenueCat rather than its saved copy, which
+  /// would hide access granted or refunded in the last few minutes. Offline,
+  /// the last known status stays.
+  Future<void> _skipCache() => Purchases.invalidateCustomerInfoCache();
 
   void _apply(CustomerInfo info) => _publish(proStatusFrom(info, _entitlement));
 
