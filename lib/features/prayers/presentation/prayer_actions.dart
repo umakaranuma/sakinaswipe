@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sakina_swipe/core/widgets/app_sheet.dart';
 import 'package:sakina_swipe/core/widgets/feedback.dart';
 import 'package:sakina_swipe/features/prayers/application/prayers_controller.dart';
 import 'package:sakina_swipe/features/prayers/domain/prayer.dart';
@@ -11,10 +12,8 @@ Future<void> editPrayer(
   Prayer prayer, {
   bool isNew = false,
 }) async {
-  final edit = await showModalBottomSheet<PrayerEdit>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  final edit = await showAppSheet<PrayerEdit>(
+    context,
     builder: (_) => PrayerEditorSheet(prayer: prayer, isNew: isNew),
   );
   if (edit == null || !context.mounted) return;

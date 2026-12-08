@@ -32,6 +32,18 @@ class HistoryController extends ChangeNotifier {
 
   ActivitySummary get summary => ActivitySummary(_days, _clock());
 
+  /// Records by day key, `yyyy-mm-dd`.
+  Map<String, DayRecord> get days => Map.unmodifiable(_days);
+
+  /// Takes over a history saved elsewhere.
+  Future<void> restore(Map<String, DayRecord> saved) {
+    _days
+      ..clear()
+      ..addAll(saved);
+    notifyListeners();
+    return _repository.save(_days);
+  }
+
   void _record() {
     final today = dayKey(_clock());
     final earlier = _days[today];

@@ -5,6 +5,7 @@ import 'package:sakina_swipe/app/sakina_app.dart';
 import 'package:sakina_swipe/features/auth/data/auth_service.dart';
 import 'package:sakina_swipe/features/auth/domain/auth_problem.dart';
 
+import '../../support/fake_cloud_store.dart';
 import '../../support/fakes.dart';
 import '../../support/gestures.dart';
 import '../../support/test_dependencies.dart';
@@ -195,21 +196,30 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     accounts = FakeAuthService(signedIn: FakeAuthService.defaultAccount);
-    dependencies = await testDependencies(accounts: accounts);
+    final cloud = FakeCloudStore();
+    dependencies = await testDependencies(accounts: accounts, cloud: cloud);
     await dependencies.settings.completeOnboarding();
+    await dependencies.bookmarks.toggle('a');
     await tester.pumpWidget(SakinaApp(dependencies: dependencies));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('reader@test.dev'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.text('reader@test.dev'), findsOneWidget);
 
     await reveal(tester, find.text('Sign out'));
+    // Nothing happens until the sheet is answered.
+    expect(dependencies.auth.isSignedIn, isTrue);
+    await tapText(tester, 'Yes, sign out');
     expect(dependencies.auth.isSignedIn, isFalse);
+    // Saved to the account before it left the phone.
+    expect(cloud.rows('bookmarks', 'user-1').single['card_ids'], ['a']);
+    expect(dependencies.bookmarks.ids, isEmpty);
+    await tester.scrollUntilVisible(
+      find.text('Sign in or create an account'),
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Sign in or create an account'), findsOneWidget);
 
     accounts = FakeAuthService(signedIn: FakeAuthService.defaultAccount);
@@ -220,9 +230,64 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
-    await reveal(tester, find.text('Delete account'));
+    await tapText(tester, 'reader@test.dev');
+    expect(find.text('Not backed up yet'), findsOneWidget);
+    await tapText(tester, 'Backup');
+    expect(find.textContaining('Backed up today'), findsOneWidget);
+    await tapText(tester, 'Delete account');
     await tapText(tester, 'Delete');
     expect(accounts.deleted, isTrue);
     expect(dependencies.auth.isSignedIn, isFalse);
+  });
+
+  testWidgets('signing out without internet keeps the data on the phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    accounts = FakeAuthService(signedIn: FakeAuthService.defaultAccount);
+    dependencies = await testDependencies(
+      accounts: accounts,
+      cloud: FakeCloudStore()..isOffline = true,
+    );
+    await dependencies.settings.completeOnboarding();
+    await dependencies.bookmarks.toggle('a');
+    await tester.pumpWidget(SakinaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    await reveal(tester, find.text('Sign out'));
+    await tapText(tester, 'Yes, sign out');
+
+    expect(dependencies.auth.isSignedIn, isFalse);
+    expect(dependencies.bookmarks.ids, ['a']);
+    expect(find.textContaining('not backed up yet'), findsOneWidget);
+  });
+
+  testWidgets('abandoning a password change keeps the user signed in', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    accounts = FakeAuthService(signedIn: FakeAuthService.defaultAccount);
+    dependencies = await testDependencies(accounts: accounts);
+    await dependencies.settings.completeOnboarding();
+    await tester.pumpWidget(SakinaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    await tapText(tester, 'reader@test.dev');
+    await tapText(tester, 'Change password');
+    await tapText(tester, 'Send code');
+    await type(tester, 'Code', FakeAuthService.code);
+    await tapText(tester, 'Verify');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(dependencies.auth.isSignedIn, isTrue);
   });
 }

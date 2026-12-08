@@ -22,6 +22,14 @@ class SettingsController extends ChangeNotifier {
       ? _settings.copyWith(readingTheme: const AppSettings().readingTheme)
       : _settings;
 
+  /// The preferences as chosen, a locked theme included.
+  AppSettings get stored => _settings;
+
+  /// Takes over preferences saved elsewhere. Onboarding stays this device's.
+  Future<void> restore(AppSettings saved) => _update(
+    saved.copyWith(isOnboardingComplete: _settings.isOnboardingComplete),
+  );
+
   Future<void> completeOnboarding({UserIntent? intent}) =>
       _update(_settings.copyWith(isOnboardingComplete: true, intent: intent));
 

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:sakina_swipe/features/history/domain/day_record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Stores a short record of each day, on this device only.
+/// Stores a short record of each day on this device.
 class HistoryRepository {
   HistoryRepository(this._preferences);
 

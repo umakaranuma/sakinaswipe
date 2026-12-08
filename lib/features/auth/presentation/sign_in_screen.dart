@@ -84,8 +84,9 @@ class _SignInScreenState extends State<SignInScreen> {
     return AuthScaffold(
       title: 'Sign in',
       message:
-          'An account keeps Sakina Pro with you on every device you sign '
-          'in on. Reading and daily worship never need one.',
+          'An account backs up your prayers, streaks and saved texts, and '
+          'keeps Sakina Pro with you on any device. Reading and daily worship '
+          'never need one.',
       children: [
         if (!isAvailable) ...[
           const Text(

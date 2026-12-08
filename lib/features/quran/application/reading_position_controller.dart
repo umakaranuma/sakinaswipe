@@ -11,6 +11,13 @@ class ReadingPositionController extends ChangeNotifier {
 
   VerseRef? get lastRead => _lastRead;
 
+  /// Takes over a position saved elsewhere; `null` forgets it.
+  Future<void> restore(VerseRef? ref) {
+    _lastRead = ref;
+    notifyListeners();
+    return ref == null ? _repository.clear() : _repository.save(ref);
+  }
+
   Future<void> markRead(VerseRef ref) {
     if (ref == _lastRead) return Future.value();
     _lastRead = ref;

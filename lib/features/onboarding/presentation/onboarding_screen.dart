@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/widgets/app_buttons.dart';
 import 'package:sakina_swipe/core/widgets/selection_tile.dart';
+import 'package:sakina_swipe/core/widgets/surface_card.dart';
 import 'package:sakina_swipe/features/onboarding/domain/user_intent.dart';
 import 'package:sakina_swipe/features/onboarding/presentation/widgets/onboarding_step.dart';
 import 'package:sakina_swipe/features/onboarding/presentation/widgets/step_progress.dart';
@@ -125,9 +126,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget get _reminderStep => OnboardingStep(
     title: 'When would you like a gentle reminder?',
-    subtitle: 'Choose any, or none. Reminders stay on your device.',
+    subtitle: 'Choose any, or none. You can change them later.',
     children: [
-      for (final slot in ReminderSlot.values) ReminderTile(slot: slot),
+      for (final slot in ReminderSlot.values)
+        SurfaceCard(
+          padding: EdgeInsets.zero,
+          child: ReminderTile(slot: slot),
+        ),
     ],
   );
 

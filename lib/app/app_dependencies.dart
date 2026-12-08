@@ -17,6 +17,7 @@ import 'package:sakina_swipe/features/routines/application/daily_progress_contro
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
 import 'package:sakina_swipe/features/share/data/share_gateway.dart';
 import 'package:sakina_swipe/features/subscription/application/pro_controller.dart';
+import 'package:sakina_swipe/features/sync/application/sync_controller.dart';
 
 /// Everything with app-long lifetime. Tests build their own with fakes.
 class AppDependencies {
@@ -37,6 +38,7 @@ class AppDependencies {
     required this.shareGateway,
     required this.pro,
     required this.auth,
+    required this.sync,
     required this.history,
     required this.dailyWidget,
     required this.navigatorKey,
@@ -58,6 +60,7 @@ class AppDependencies {
   final ShareGateway shareGateway;
   final ProController pro;
   final AuthController auth;
+  final SyncController sync;
   final HistoryController history;
   final DailyWidgetSync dailyWidget;
 

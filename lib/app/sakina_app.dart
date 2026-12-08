@@ -20,6 +20,7 @@ class SakinaApp extends StatelessWidget {
         Provider.value(value: dependencies.shareGateway),
         Provider.value(value: dependencies.dailyWidget),
         ChangeNotifierProvider.value(value: dependencies.auth),
+        ChangeNotifierProvider.value(value: dependencies.sync),
         ChangeNotifierProvider.value(value: dependencies.pro),
         ChangeNotifierProvider.value(value: dependencies.history),
         Provider.value(value: dependencies.quran),

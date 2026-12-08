@@ -10,7 +10,7 @@ import 'package:sakina_swipe/features/quran/domain/surah.dart';
 import 'package:sakina_swipe/features/quran/domain/verse.dart';
 import 'package:sakina_swipe/features/quran/presentation/widgets/surah_footer.dart';
 import 'package:sakina_swipe/features/quran/presentation/widgets/surah_header.dart';
-import 'package:sakina_swipe/features/quran/presentation/widgets/verse_number_dialog.dart';
+import 'package:sakina_swipe/features/quran/presentation/widgets/verse_number_sheet.dart';
 import 'package:sakina_swipe/features/quran/presentation/widgets/verse_tile.dart';
 import 'package:sakina_swipe/features/settings/application/settings_controller.dart';
 import 'package:sakina_swipe/features/settings/presentation/widgets/reading_sheet.dart';

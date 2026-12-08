@@ -57,6 +57,18 @@ class PrayersController extends ChangeNotifier {
     return _repository.savePrayed(_day!, prayed);
   }
 
+  /// The ids ticked today.
+  Set<int> get prayedIds => Set.unmodifiable(_todayPrayed);
+
+  /// Takes over today's ticks from elsewhere.
+  Future<void> restorePrayed(Set<int> ids) {
+    final prayed = _todayPrayed
+      ..clear()
+      ..addAll(ids);
+    notifyListeners();
+    return _repository.savePrayed(_day!, prayed);
+  }
+
   /// A new prayer of the user's own, not yet saved.
   Prayer draft() {
     final lastId = _prayers.fold(
@@ -104,6 +116,30 @@ class PrayersController extends ChangeNotifier {
     notifyListeners();
     await _repository.save(_prayers);
     await _scheduler.apply(prayer.copyWith(isTracked: false).notification);
+  }
+
+  /// Takes over prayer times saved elsewhere and schedules their reminders.
+  Future<void> restore(List<Prayer> prayers) async {
+    final kept = {for (final prayer in prayers) prayer.id};
+    final gone = [
+      for (final prayer in _prayers)
+        if (!kept.contains(prayer.id)) prayer,
+    ];
+    _prayers
+      ..clear()
+      ..addAll(prayers);
+    notifyListeners();
+    await _repository.save(_prayers);
+
+    if (prayers.any((prayer) => prayer.notification.isEnabled)) {
+      await _scheduler.requestPermission();
+    }
+    for (final prayer in gone) {
+      await _scheduler.apply(prayer.copyWith(isTracked: false).notification);
+    }
+    for (final prayer in prayers) {
+      await _scheduler.apply(prayer.notification);
+    }
   }
 
   /// Re-registers enabled reminders, e.g. after the time zone changed.

@@ -549,12 +549,11 @@ void main() {
       isNot(contains('No money is charged')),
     );
     semantics.dispose();
-    await tester.scrollUntilVisible(
-      find.text('Warm Sand'),
-      -200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await reveal(tester, find.text('Warm Sand'));
+    await reveal(tester, find.text('Text & themes'));
+    await tester.ensureVisible(find.text('Warm Sand'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Warm Sand'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Carry peace into every day'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -576,7 +575,19 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
-    await reveal(tester, find.text('End test subscription'));
+    // Close the reading sheet to get back to the list.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    // The Pro rows are above where the list was left.
+    await tester.scrollUntilVisible(
+      find.text('End test subscription'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('End test subscription'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('End test subscription'));
+    await tester.pumpAndSettle();
     expect(dependencies.pro.isPro, isFalse);
     expect(dependencies.settings.settings.readingTheme, ReadingTheme.parchment);
   });

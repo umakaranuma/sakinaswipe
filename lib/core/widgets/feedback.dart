@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sakina_swipe/core/theme/app_colors.dart';
 import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
+import 'package:sakina_swipe/core/widgets/app_buttons.dart';
+import 'package:sakina_swipe/core/widgets/app_sheet.dart';
 
 /// Shows a short, replaceable message at the bottom of the screen.
 void showMessage(BuildContext context, String message) {
@@ -13,27 +15,34 @@ void showMessage(BuildContext context, String message) {
     );
 }
 
-/// Asks before doing something that cannot be undone.
+/// Asks before doing something that matters.
 Future<bool> confirmAction(
   BuildContext context, {
   required String title,
   required String message,
   required String confirmLabel,
+  IconData icon = Icons.delete_outline,
 }) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title, style: AppTypography.titleMd),
-      content: Text(message, style: AppTypography.bodyMd),
-      actions: [
+  final confirmed = await showAppSheet<bool>(
+    context,
+    builder: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        SheetHeader(
+          leading: Icon(icon),
+          title: title,
+          message: message,
+          isDestructive: true,
+        ),
+        PrimaryButton(
+          label: confirmLabel,
+          isDestructive: true,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          style: TextButton.styleFrom(foregroundColor: AppColors.error),
-          child: Text(confirmLabel),
         ),
       ],
     ),

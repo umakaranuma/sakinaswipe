@@ -4,6 +4,7 @@ import 'package:sakina_swipe/core/theme/app_spacing.dart';
 import 'package:sakina_swipe/core/theme/app_typography.dart';
 import 'package:sakina_swipe/core/widgets/brand_mark.dart';
 import 'package:sakina_swipe/features/subscription/domain/pro_status.dart';
+import 'package:sakina_swipe/features/subscription/presentation/plan_summary.dart';
 
 /// The green panel that shows whether the user has Pro, and invites those who
 /// have not.
@@ -43,7 +44,9 @@ class MembershipCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        _detail,
+                        status.isPro
+                            ? status.summary
+                            : 'Themes, clean images, streaks and more',
                         style: AppTypography.bodySm.copyWith(
                           color: AppColors.secondaryContainer,
                         ),
@@ -59,13 +62,5 @@ class MembershipCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String get _detail {
-    if (!status.isPro) return 'Themes, clean images, streaks and more';
-
-    final date = status.expiresAt?.toLocal().toIso8601String().substring(0, 10);
-    if (date == null) return 'Thank you for your support';
-    return status.willRenew ? 'Renews on $date' : 'Ends on $date';
   }
 }

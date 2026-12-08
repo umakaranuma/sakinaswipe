@@ -184,6 +184,9 @@ class FakeAuthService implements AuthService {
   @override
   ValueListenable<Account?> get account => _account;
 
+  /// Signs in to a known account without going through the screens.
+  void signInAs(Account account) => _account.value = account;
+
   void _maybeFail() {
     if (failNext case final problem?) {
       failNext = null;

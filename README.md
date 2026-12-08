@@ -152,15 +152,20 @@ flutter run --dart-define=REVENUECAT_ANDROID_KEY=
 * Uninstall a local build before installing from Play, and the other way round:
   the two are signed with different keys.
 
-### Accounts
+### Accounts and backup
 
 Only signed-in users can buy or restore Pro; everything else needs no account.
 Accounts are on Supabase: the user gives an email, enters the code emailed to it,
 and then chooses a password. Forgetting the password works the same way. The
 account's id is also the RevenueCat user, so Pro follows the user to any device.
-Setup, including the three email templates and the delete-account function, is in
-[docs/ACCOUNTS.md](docs/ACCOUNTS.md). The project's public URL and key are built
-into `AppConfig`.
+
+A signed-in user's prayers, streaks, reminders, saved texts and settings are
+backed up too. The app always works from the device; `features/sync/` keeps the
+account up to date behind it, one `SyncSection` per table.
+
+Setup, including the email templates, the database (`supabase/schema.sql`) and
+the subscription webhook, is in [docs/ACCOUNTS.md](docs/ACCOUNTS.md). The
+project's public URL and key are built into `AppConfig`.
 
 ### Connecting RevenueCat
 
@@ -231,6 +236,8 @@ lib/
     subscription/   Pro features, paywall and purchases
     history/        streaks and past days
     daily_widget/   the Android home-screen widget
+    auth/           sign in, sign up and password reset
+    sync/           backs up the user's data to their account
 ```
 
 Inside a feature:
@@ -257,7 +264,7 @@ development starter set and need scholarly review before release.
 | Item       | State                                                               |
 | ---------- | ------------------------------------------------------------------- |
 | RevenueCat | Connected to Google Play; App Store key not set                     |
-| Supabase   | Connected for accounts (docs/ACCOUNTS.md)                          |
+| Supabase   | Accounts and backup (docs/ACCOUNTS.md)                              |
 | Firebase   | Not used; reminders are local notifications                         |
 
 ## Before store release

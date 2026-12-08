@@ -98,6 +98,7 @@ Your day
 • Morning, evening, before sleep and after prayer routines with a repeat counter
 • Enter your prayer times, get reminders and tick off each prayer
 • Save the texts you want to return to
+• An optional free account backs up your prayers, streaks and saved texts
 
 Share
 • Share a text as an image or as words, or save the image to your phone
@@ -208,7 +209,7 @@ username and password of the reviewer account:
 ```
 Reading, prayers and reminders need no account.
 Streaks & history, four reading themes, images without watermark and the home-screen widget need Sakina Pro, which only a signed-in user can buy.
-To sign in: Settings > Account > Sign in, then use the email and password above.
+To sign in: Settings > Sign in or create an account, then use the email and password above.
 ```
 
 Create that reviewer account first (docs/ACCOUNTS.md, *Reviewer account*): a real
@@ -220,17 +221,22 @@ Keep the code out of Git, the store listing and screenshots.
 
 ### Data safety
 
-Prayer ticks, history, bookmarks and settings stay on the phone. With accounts
-(Supabase) and RevenueCat connected, declare:
+Without an account, prayer ticks, history, bookmarks and settings stay on the
+phone. A signed-in user's are backed up to Supabase, so declare:
 
-| Question | Answer |
-| --- | --- |
-| Data collected | Personal info: email address, user IDs (the account). Financial info: purchase history. Device or other IDs: the installation ID RevenueCat creates |
-| Collected or shared | Collected only (RevenueCat is a service provider) |
-| Required or optional | Required |
-| Purposes | App functionality, account management (email, user ID); app functionality, analytics (the rest) |
-| Processed only in memory | No |
-| Encrypted in transit | Yes |
+| Data type | What it is | Required or optional | Purposes |
+| --- | --- | --- | --- |
+| Personal info: email address, user IDs | The account | Optional | App functionality, account management |
+| Personal info: political or religious beliefs | Prayer ticks, adhkar counts, streaks | Optional | App functionality |
+| App activity: other user-generated content, other actions | Prayer names and times, saved texts, reading position, settings | Optional | App functionality |
+| Financial info: purchase history | Subscriptions, through RevenueCat | Required | App functionality, analytics |
+| Device or other IDs | The installation ID RevenueCat creates | Required | App functionality, analytics |
+
+For each: **collected**, not shared (Supabase and RevenueCat work for you as
+service providers), not processed only in memory, and encrypted in transit.
+
+Religious belief is sensitive data in many privacy laws. Publish the updated
+privacy policy before releasing a build that backs it up.
 
 Check this against
 [RevenueCat's guide](https://www.revenuecat.com/docs/platform-resources/google-platform-resources/google-plays-data-safety)
@@ -239,8 +245,7 @@ the ID is declared too because Google's definition of *Device or other IDs*
 includes installation IDs. The app removes the advertising ID.
 
 **Account deletion.** Because the app creates accounts, Play asks for a way to
-delete one. In *App content > Data deletion* give the in-app route (Settings >
-Account > Delete account) and this web address:
+delete one. In *App content > Data deletion* give the in-app route (Settings > your account > Delete account) and this web address:
 `https://fynux-web.vercel.app/sakina-swipe/privacy.html#delete-account`.
 Declare that deleted data is removed, except what law requires to be kept.
 

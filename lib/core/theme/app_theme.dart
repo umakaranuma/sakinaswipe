@@ -30,6 +30,14 @@ abstract final class AppTheme {
         titleTextStyle: AppTypography.titleMd,
         centerTitle: false,
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: AppColors.outlineVariant,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
       dividerTheme: const DividerThemeData(
         color: AppColors.outlineVariant,
         thickness: 1,

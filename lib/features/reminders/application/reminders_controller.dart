@@ -31,6 +31,22 @@ class RemindersController extends ChangeNotifier {
     return true;
   }
 
+  /// Takes over reminders saved elsewhere and schedules them. They stay on
+  /// even if this device refuses notifications, so the choice is not lost.
+  Future<void> restore(List<Reminder> reminders) async {
+    for (final reminder in reminders) {
+      _reminders[reminder.slot] = reminder;
+    }
+    notifyListeners();
+    if (reminders.any((reminder) => reminder.isEnabled)) {
+      await _scheduler.requestPermission();
+    }
+    for (final reminder in reminders) {
+      await _repository.save(reminder);
+      await _scheduler.apply(reminder.notification);
+    }
+  }
+
   /// Re-registers enabled reminders, e.g. after the time zone changed.
   Future<void> reschedule() async {
     for (final reminder in _reminders.values) {

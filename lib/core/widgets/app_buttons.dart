@@ -10,6 +10,7 @@ class PrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isBusy = false,
+    this.isDestructive = false,
     super.key,
   });
 
@@ -17,6 +18,9 @@ class PrimaryButton extends StatelessWidget {
   final IconData? icon;
   final VoidCallback? onPressed;
   final bool isBusy;
+
+  /// Red, for an action that cannot be undone.
+  final bool isDestructive;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +32,7 @@ class PrimaryButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           shape: const StadiumBorder(),
           textStyle: AppTypography.labelLg,
+          backgroundColor: isDestructive ? AppColors.error : null,
         ),
         child: isBusy
             ? const SizedBox.square(

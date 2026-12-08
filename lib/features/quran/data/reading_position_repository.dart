@@ -11,4 +11,6 @@ class ReadingPositionRepository {
   VerseRef? load() => VerseRef.tryParse(_preferences.getString(_key) ?? '');
 
   Future<void> save(VerseRef ref) => _preferences.setString(_key, '$ref');
+
+  Future<void> clear() => _preferences.remove(_key);
 }

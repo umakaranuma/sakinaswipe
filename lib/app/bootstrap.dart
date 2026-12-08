@@ -44,6 +44,11 @@ import 'package:sakina_swipe/features/subscription/data/subscription_service.dar
 import 'package:sakina_swipe/features/subscription/data/unavailable_subscription_service.dart';
 import 'package:sakina_swipe/features/subscription/domain/billing_setup.dart';
 import 'package:sakina_swipe/features/subscription/presentation/test_checkout_sheet.dart';
+import 'package:sakina_swipe/features/sync/application/sync_controller.dart';
+import 'package:sakina_swipe/features/sync/application/sync_sections.dart';
+import 'package:sakina_swipe/features/sync/data/cloud_store.dart';
+import 'package:sakina_swipe/features/sync/data/supabase_cloud_store.dart';
+import 'package:sakina_swipe/features/sync/data/sync_ledger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -55,7 +60,7 @@ Future<AppDependencies> bootstrap() async {
   final catalog = await AssetCardRepository().loadCatalog();
   final scheduler = LocalNotificationScheduler();
   final navigatorKey = GlobalKey<NavigatorState>();
-  final accounts = await _accounts();
+  final (accounts, cloud) = await _accounts();
   final pro = ProController(
     _billing(preferences, navigatorKey),
     accounts: accounts.account,
@@ -90,19 +95,45 @@ Future<AppDependencies> bootstrap() async {
     source: recitationSource,
   );
 
+  final history = HistoryController(
+    repository: HistoryRepository(preferences),
+    prayers: prayers,
+    progress: dailyProgress,
+  );
+  final settings = SettingsController(
+    SettingsRepository(preferences),
+    access: pro,
+  );
+  final bookmarks = BookmarksController(BookmarkRepository(preferences));
+  final readingPosition = ReadingPositionController(
+    ReadingPositionRepository(preferences),
+  );
+  final sync = SyncController(
+    accounts: accounts.account,
+    store: cloud,
+    ledger: SyncLedger(preferences),
+    sections: syncSections(
+      settings: settings,
+      bookmarks: bookmarks,
+      readingPosition: readingPosition,
+      reminders: reminders,
+      prayers: prayers,
+      dailyProgress: dailyProgress,
+      history: history,
+    ),
+  );
+  _keepSynced(sync);
+
   return AppDependencies(
     catalog: catalog,
     navigatorKey: navigatorKey,
     pro: pro,
     auth: AuthController(accounts),
     dailyWidget: dailyWidget,
-    history: HistoryController(
-      repository: HistoryRepository(preferences),
-      prayers: prayers,
-      progress: dailyProgress,
-    ),
-    settings: SettingsController(SettingsRepository(preferences), access: pro),
-    bookmarks: BookmarksController(BookmarkRepository(preferences)),
+    sync: sync,
+    history: history,
+    settings: settings,
+    bookmarks: bookmarks,
     dailyProgress: dailyProgress,
     recitation: recitation,
     downloads: DownloadsController(
@@ -115,29 +146,37 @@ Future<AppDependencies> bootstrap() async {
     prayers: prayers,
     quran: AssetQuranRepository(),
     duaBook: AssetDuaBookRepository(),
-    readingPosition: ReadingPositionController(
-      ReadingPositionRepository(preferences),
-    ),
+    readingPosition: readingPosition,
     linkOpener: const ExternalLinkOpener(),
     licences: RegistryLicenceRepository(),
     shareGateway: const PlatformShareGateway(),
   );
 }
 
-/// Accounts live in Supabase when this build knows the project, and nowhere
-/// otherwise.
-Future<AuthService> _accounts() async {
-  if (!AppConfig.hasSupabase) return UnavailableAuthService();
+/// Accounts, and the users' data with them, live in Supabase when this build
+/// knows the project, and nowhere otherwise.
+Future<(AuthService, CloudStore?)> _accounts() async {
+  if (!AppConfig.hasSupabase) return (UnavailableAuthService(), null);
   try {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabasePublishableKey,
     );
-    return SupabaseAuthService(Supabase.instance.client);
+    final client = Supabase.instance.client;
+    return (SupabaseAuthService(client), SupabaseCloudStore(client));
   } on Exception catch (error) {
     debugPrint('Accounts are unavailable: $error');
-    return UnavailableAuthService();
+    return (UnavailableAuthService(), null);
   }
+}
+
+/// Syncs from now on, also when the user comes back to the app or leaves it.
+void _keepSynced(SyncController sync) {
+  sync.start();
+  AppLifecycleListener(
+    onResume: () => unawaited(sync.syncNow()),
+    onPause: () => unawaited(sync.syncNow()),
+  );
 }
 
 /// Chooses how this build takes payments, from the keys it was built with.

@@ -37,8 +37,12 @@ import 'package:sakina_swipe/features/subscription/data/local_test_subscription_
 import 'package:sakina_swipe/features/subscription/data/subscription_service.dart';
 import 'package:sakina_swipe/features/subscription/data/unavailable_subscription_service.dart';
 import 'package:sakina_swipe/features/subscription/presentation/test_checkout_sheet.dart';
+import 'package:sakina_swipe/features/sync/application/sync_controller.dart';
+import 'package:sakina_swipe/features/sync/application/sync_sections.dart';
+import 'package:sakina_swipe/features/sync/data/sync_ledger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_cloud_store.dart';
 import 'fakes.dart';
 
 /// The library that ships with the app.
@@ -89,10 +93,13 @@ SubscriptionService localTestBilling(
 
 /// The real app graph with platform boundaries replaced by fakes. Without
 /// [billing] nothing can be bought, as in a release without store keys. The
-/// user is signed in unless [accounts] says otherwise.
+/// user is signed in unless [accounts] says otherwise. Each call is a device of
+/// its own; give two the same [cloud] to share an account. Nothing syncs until
+/// asked to.
 Future<AppDependencies> testDependencies({
   TestBilling? billing,
   FakeAuthService? accounts,
+  FakeCloudStore? cloud,
 }) async {
   final preferences = await emptyPreferences();
   final navigatorKey = GlobalKey<NavigatorState>();
@@ -123,24 +130,53 @@ Future<AppDependencies> testDependencies({
     clock: () => DateTime(2026, 1, 15, 8),
   );
 
+  final history = HistoryController(
+    repository: HistoryRepository(preferences),
+    prayers: prayers,
+    progress: dailyProgress,
+    clock: () => DateTime(2026, 1, 15, 8),
+  );
+  final settings = SettingsController(
+    SettingsRepository(preferences),
+    access: pro,
+  );
+  final bookmarks = BookmarksController(BookmarkRepository(preferences));
+  final readingPosition = ReadingPositionController(
+    ReadingPositionRepository(preferences),
+  );
+  final reminders = RemindersController(
+    repository: ReminderRepository(preferences),
+    scheduler: FakeReminderScheduler(),
+  );
+
   return AppDependencies(
+    sync: SyncController(
+      accounts: authService.account,
+      store: cloud ?? FakeCloudStore(),
+      ledger: SyncLedger(preferences),
+      sections: syncSections(
+        settings: settings,
+        bookmarks: bookmarks,
+        readingPosition: readingPosition,
+        reminders: reminders,
+        prayers: prayers,
+        dailyProgress: dailyProgress,
+        history: history,
+        clock: () => DateTime(2026, 1, 15, 8),
+      ),
+    ),
     catalog: catalog,
     navigatorKey: navigatorKey,
     pro: pro,
     auth: AuthController(authService),
-    history: HistoryController(
-      repository: HistoryRepository(preferences),
-      prayers: prayers,
-      progress: dailyProgress,
-      clock: () => DateTime(2026, 1, 15, 8),
-    ),
+    history: history,
     dailyWidget: DailyWidgetSync(
       pro: pro,
       gateway: FakeHomeWidgetGateway(),
       entries: widgetEntries(catalog),
     ),
-    settings: SettingsController(SettingsRepository(preferences), access: pro),
-    bookmarks: BookmarksController(BookmarkRepository(preferences)),
+    settings: settings,
+    bookmarks: bookmarks,
     dailyProgress: dailyProgress,
     recitation: recitation,
     downloads: DownloadsController(
@@ -151,16 +187,11 @@ Future<AppDependencies> testDependencies({
     ),
     quran: FakeQuranRepository(loadBundledQuran()),
     duaBook: FakeDuaBookRepository(loadBundledDuaBook()),
-    readingPosition: ReadingPositionController(
-      ReadingPositionRepository(preferences),
-    ),
+    readingPosition: readingPosition,
     linkOpener: FakeLinkOpener(),
     licences: RegistryLicenceRepository(entries: fakeLicences),
     prayers: prayers,
-    reminders: RemindersController(
-      repository: ReminderRepository(preferences),
-      scheduler: FakeReminderScheduler(),
-    ),
+    reminders: reminders,
     shareGateway: FakeShareGateway(),
   );
 }

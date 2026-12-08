@@ -48,8 +48,15 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
   String? _error;
   bool _isBusy = false;
   bool _isDone = false;
+  late final bool _wasSignedIn;
 
   bool get _isSignUp => widget.purpose == CodePurpose.signUp;
+
+  @override
+  void initState() {
+    super.initState();
+    _wasSignedIn = _auth.isSignedIn;
+  }
 
   @override
   void dispose() {
@@ -132,9 +139,11 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
   }
 
   /// The code signed the user in. Without a password the account is not
-  /// finished, so leaving now must not leave a half-made session behind.
+  /// finished, so leaving now must not leave a half-made session behind. A
+  /// user who was already signed in, changing their password, stays so.
   void _onPop(bool didPop, Object? result) {
-    if (didPop && _step == _Step.password && !_isDone) {
+    final isHalfMade = _step == _Step.password && !_isDone && !_wasSignedIn;
+    if (didPop && isHalfMade) {
       unawaited(_auth.signOut());
     }
   }

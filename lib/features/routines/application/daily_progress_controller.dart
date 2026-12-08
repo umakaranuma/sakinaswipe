@@ -33,6 +33,18 @@ class DailyProgressController extends ChangeNotifier {
   int get recitationsToday =>
       _todayCounts.values.fold(0, (sum, count) => sum + count);
 
+  /// Today's counts, by routine and card.
+  Map<String, int> get counts => Map.unmodifiable(_todayCounts);
+
+  /// Takes over today's counts from elsewhere.
+  Future<void> restore(Map<String, int> saved) {
+    final counts = _todayCounts
+      ..clear()
+      ..addAll(saved);
+    notifyListeners();
+    return _repository.save(_day!, counts);
+  }
+
   RoutineSummary summaryOf(RoutineKind routine) {
     final cards = _catalog.forRoutine(routine);
     return RoutineSummary(

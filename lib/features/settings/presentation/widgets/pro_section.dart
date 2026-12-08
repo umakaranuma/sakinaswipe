@@ -53,7 +53,8 @@ class ProSection extends StatelessWidget {
             if (ProFeature.dailyWidget.isOfferedOn(defaultTargetPlatform))
               SettingsRow(
                 icon: Icons.widgets_outlined,
-                title: 'Add the daily dua widget',
+                title: 'Daily dua widget',
+                subtitle: 'Add it to your home screen',
                 trailing: marker(ProFeature.dailyWidget),
                 onTap: () => unawaited(_addWidget(context)),
               ),
