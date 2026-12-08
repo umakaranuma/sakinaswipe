@@ -9,7 +9,11 @@ enum Mood {
   sleep('Before Sleep'),
   travel('Travel'),
   focus('Focus'),
-  character('Character');
+  character('Character'),
+  prayer('Prayer'),
+  family('Family & Home'),
+  healing('Healing'),
+  daily('Daily Life');
 
   const Mood(this.label);
 

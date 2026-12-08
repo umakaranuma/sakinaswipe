@@ -48,6 +48,7 @@ flutter:
 
   assets:
     - assets/data/cards.json
+    - assets/data/library_cards.json
     - assets/quran/quran-uthmani.txt
     - assets/quran/en-pickthall.txt
     - assets/quran/metadata.json

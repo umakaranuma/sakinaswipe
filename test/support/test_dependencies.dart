@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -9,7 +8,7 @@ import 'package:sakina_swipe/features/audio/domain/recitation_source.dart';
 import 'package:sakina_swipe/features/auth/application/auth_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/application/bookmarks_controller.dart';
 import 'package:sakina_swipe/features/bookmarks/data/bookmark_repository.dart';
-import 'package:sakina_swipe/features/content/domain/content_card.dart';
+import 'package:sakina_swipe/features/content/data/card_repository.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
 import 'package:sakina_swipe/features/credits/data/licence_repository.dart';
 import 'package:sakina_swipe/features/daily_widget/application/daily_widget_sync.dart';
@@ -46,13 +45,9 @@ import 'fake_cloud_store.dart';
 import 'fakes.dart';
 
 /// The library that ships with the app.
-ContentCatalog loadBundledCatalog() {
-  final source = File('assets/data/cards.json').readAsStringSync();
-  return ContentCatalog([
-    for (final entry in jsonDecode(source) as List<Object?>)
-      ContentCard.fromJson(entry! as Map<String, Object?>),
-  ]);
-}
+ContentCatalog loadBundledCatalog() => parseCatalog([
+  for (final path in AssetCardRepository.assetPaths) _read(path),
+]);
 
 String _read(String path) => File(path).readAsStringSync();
 

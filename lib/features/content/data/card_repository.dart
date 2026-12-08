@@ -4,6 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:sakina_swipe/features/content/domain/content_card.dart';
 import 'package:sakina_swipe/features/content/domain/content_catalog.dart';
 
+/// Builds the catalogue from the card files, in the order given.
+ContentCatalog parseCatalog(List<String> sources) => ContentCatalog([
+  for (final source in sources)
+    for (final entry in jsonDecode(source) as List<Object?>)
+      ContentCard.fromJson(entry! as Map<String, Object?>),
+]);
+
 /// Source of the card library.
 abstract interface class CardRepository {
   Future<ContentCatalog> loadCatalog();
@@ -13,17 +20,17 @@ abstract interface class CardRepository {
 class AssetCardRepository implements CardRepository {
   AssetCardRepository({AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
 
-  static const assetPath = 'assets/data/cards.json';
+  /// The hand-written cards, then those built from the Quran and the dua book
+  /// by `tool/build_cards.py`.
+  static const assetPaths = [
+    'assets/data/cards.json',
+    'assets/data/library_cards.json',
+  ];
 
   final AssetBundle _bundle;
 
   @override
-  Future<ContentCatalog> loadCatalog() async {
-    final source = await _bundle.loadString(assetPath);
-    final entries = jsonDecode(source) as List<Object?>;
-    return ContentCatalog([
-      for (final entry in entries)
-        ContentCard.fromJson(entry! as Map<String, Object?>),
-    ]);
-  }
+  Future<ContentCatalog> loadCatalog() async => parseCatalog([
+    for (final path in assetPaths) await _bundle.loadString(path),
+  ]);
 }

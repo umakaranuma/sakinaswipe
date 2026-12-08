@@ -8,12 +8,14 @@ qualified person before it ships.
 
 | Area     | Today                                                             |
 | -------- | ----------------------------------------------------------------- |
-| Cards    | 38: Duas, Adhkar and short Hadith (22 with audio)                 |
+| Cards    | 193: 38 hand-written (22 with audio, 7 Hadith), 40 Quran duas, 115 from Hisn al-Muslim |
 | Quran    | All 114 surahs, Arabic with Pickthall's English, by surah or juz  |
 | Dua book | Hisn al-Muslim: 132 chapters, 267 items, searchable by topic      |
 | Routines | Morning, Evening, Before Sleep, After Prayer                      |
 | Prayers  | Five obligatory, plus Tahajjud, Duha, Witr and up to 10 of your own |
 | Focus    | Anxiety, Morning/Evening, Hadith, Gratitude/Forgiveness, Sleep    |
+| Topics   | 14 feed filters; the order changes daily                          |
+| Tasbih   | Six adhkar, counted towards history                               |
 | Pro      | Extra themes, plain images, streaks and history, Android widget   |
 
 ## New focus types
@@ -66,7 +68,7 @@ Two things to settle first:
 | Feature                      | Why                                            |
 | ---------------------------- | ---------------------------------------------- |
 | Automatic prayer times       | Calculated from location, with a choice of method and Asr rule, and a manual correction per prayer |
-| Free tasbih counter          | Count any dhikr with a custom target           |
+| Tasbih: own phrase and target | Today it counts six set adhkar                |
 | Search                       | Find a dua by word, situation or reference     |
 | More than one focus          | Most people have several needs                 |
 | Translations in more languages | Tamil, Urdu, Malay, Indonesian, French, subject to licences |
@@ -81,7 +83,6 @@ Two things to settle first:
 | Qibla compass              | Needs location and sensors                         |
 | Dark mode                  | Night reading                                      |
 | iOS home-screen widget     | Android has the daily dua widget                   |
-| Backup and sync            | Keep progress when changing phones                 |
 | Zakat calculator           | Needs careful review                               |
 
 Keep prayer times, reminders and the core Adhkar free. Extra reciters and

@@ -90,7 +90,8 @@ The book button on the home screen opens both. They ship inside the app (about
 * The licences require the credits under *Settings > Sources & credits* (also
   linked from *Licences*) and on shared passages. Keep them.
 * Rebuild the files with `python -I tool/build_library.py <sources folder>`; the
-  script lists the download addresses.
+  script lists the download addresses. Then run `python tool/build_cards.py`,
+  which makes feed cards out of them.
 * The dua book has no audio in the app yet.
 
 ## Sharing and downloads
@@ -105,7 +106,7 @@ watermark; the text's reference and credit always stay on the image.
 
 | Free | Pro |
 | --- | --- |
-| Quran, dua book, cards, routines, prayers, reminders, recitations, bookmarks | Streaks and history |
+| Quran, dua book, cards, routines, tasbih, prayers, reminders, recitations, bookmarks | Streaks and history |
 | Parchment and Emerald Night themes | Warm Sand, Midnight Calm, Rose Dawn and Olive Grove themes |
 | Sharing and downloads, with watermark | Images without watermark |
 | | Daily dua home-screen widget (Android only) |
@@ -227,6 +228,7 @@ lib/
     audio/          recitation playback, caching and the downloads list
     bookmarks/      saved cards
     routines/       daily Adhkar sets and progress
+    tasbih/         the free dhikr counter
     library/        "Saved & Adhkar" and "Quran & Duas" screens
     prayers/        the user's prayer times, reminders and daily ticks
     share/          share image rendering and export

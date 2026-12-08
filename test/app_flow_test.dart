@@ -6,9 +6,12 @@ import 'package:sakina_swipe/app/app_dependencies.dart';
 import 'package:sakina_swipe/app/sakina_app.dart';
 import 'package:sakina_swipe/core/config/app_config.dart';
 import 'package:sakina_swipe/core/theme/reading_theme.dart';
+import 'package:sakina_swipe/features/content/domain/content_card.dart';
 import 'package:sakina_swipe/features/content/domain/routine_kind.dart';
 import 'package:sakina_swipe/features/duas/presentation/chapter_screen.dart';
 import 'package:sakina_swipe/features/duas/presentation/widgets/dua_entry_panel.dart';
+import 'package:sakina_swipe/features/feed/domain/feed_filter.dart';
+import 'package:sakina_swipe/features/library/presentation/widgets/daily_routines_tab.dart';
 import 'package:sakina_swipe/features/library/presentation/widgets/prayers_tab.dart';
 import 'package:sakina_swipe/features/quran/domain/verse.dart';
 import 'package:sakina_swipe/features/reader/presentation/card_detail_screen.dart';
@@ -37,6 +40,11 @@ void main() {
     await tester.pumpWidget(SakinaApp(dependencies: dependencies));
     await tester.pumpAndSettle();
   }
+
+  /// The card the feed opens on today.
+  ContentCard openingCard() => FeedFilter.forYou
+      .apply(dependencies.catalog, day: dependencies.dailyProgress.now)
+      .first;
 
   testWidgets('onboarding leads through the paywall to the feed', (
     tester,
@@ -79,15 +87,22 @@ void main() {
 
   testWidgets('only cards with a recording offer to play it', (tester) async {
     await launch(tester);
-    expect(find.text('Listen'), findsOneWidget);
-
-    final silent = dependencies.catalog.cards.firstWhere(
-      (card) => !card.hasRecitation,
-    );
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-    unawaited(navigator.push(CardDetailScreen.route(silent)));
+
+    Future<void> open({required bool recorded}) async {
+      final card = dependencies.catalog.cards.firstWhere(
+        (card) => card.hasRecitation == recorded,
+      );
+      unawaited(navigator.push(CardDetailScreen.route(card)));
+      await tester.pumpAndSettle();
+    }
+
+    await open(recorded: true);
+    expect(find.text('Listen'), findsOneWidget);
+    navigator.pop();
     await tester.pumpAndSettle();
 
+    await open(recorded: false);
     expect(find.text('Listen'), findsNothing);
     expect(find.byTooltip('Share'), findsOneWidget);
   });
@@ -126,10 +141,35 @@ void main() {
     expect(find.textContaining(RegExp(r'^2 / ')), findsOneWidget);
   });
 
+  testWidgets('the tasbih counts and starts over', (tester) async {
+    await launch(tester);
+    await tester.tap(find.byTooltip('Saved & Adhkar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Routines'));
+    await tester.pumpAndSettle();
+    await reveal(
+      tester,
+      find.text('Tasbih counter'),
+      within: find.byType(DailyRoutinesTab),
+    );
+
+    await tester.tap(find.text('Tap to count'));
+    await tester.tap(find.text('Tap to count'));
+    await tester.pumpAndSettle();
+    expect(find.text('2'), findsOneWidget);
+    expect(dependencies.history.days.values.single.recitations, 2);
+
+    await tester.tap(find.byTooltip('Start over'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Start over'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 rounds of 33'), findsOneWidget);
+  });
+
   testWidgets('a card can be shared and downloaded', (tester) async {
     await launch(tester);
     final gateway = dependencies.shareGateway as FakeShareGateway;
-    final card = dependencies.catalog.cards.first;
+    final card = openingCard();
     await tester.tap(find.byTooltip('Share'));
     await tester.pumpAndSettle();
 
@@ -607,7 +647,7 @@ void main() {
     await pay(tester);
     expect(onImage('Sakina Swipe'), findsNothing);
     // The credit of the text stays on the image.
-    expect(onImage(dependencies.catalog.cards.first.reference), findsOneWidget);
+    expect(onImage(openingCard().citation), findsOneWidget);
   });
 
   testWidgets('streaks open for Pro and show what was done', (tester) async {

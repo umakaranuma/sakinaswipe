@@ -33,7 +33,15 @@ class DailyProgressController extends ChangeNotifier {
   int get recitationsToday =>
       _todayCounts.values.fold(0, (sum, count) => sum + count);
 
-  /// Today's counts, by routine and card.
+  /// Today's free counting of [card] on the tasbih, which has no limit.
+  int tallyOf(ContentCard card) => _todayCounts[_tallyKey(card)] ?? 0;
+
+  Future<void> tally(ContentCard card) =>
+      _write(_tallyKey(card), tallyOf(card) + 1);
+
+  Future<void> resetTally(ContentCard card) => _write(_tallyKey(card), 0);
+
+  /// Today's counts, by where and what was counted.
   Map<String, int> get counts => Map.unmodifiable(_todayCounts);
 
   /// Takes over today's counts from elsewhere.
@@ -87,6 +95,8 @@ class DailyProgressController extends ChangeNotifier {
     notifyListeners();
     return _repository.save(_day!, _counts);
   }
+
+  static String _tallyKey(ContentCard card) => 'tasbih/${card.id}';
 
   static String _key(ContentCard card, RoutineKind? routine) =>
       '${routine?.name ?? 'anytime'}/${card.id}';

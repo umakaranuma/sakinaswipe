@@ -24,6 +24,7 @@ class ContentCard implements LayeredText {
     required this.arabic,
     required this.translation,
     required this.reference,
+    this.credit,
     this.transliteration,
     this.moods = const [],
     this.routines = const {},
@@ -32,7 +33,7 @@ class ContentCard implements LayeredText {
     this.audioUrl,
   });
 
-  /// Parses one entry of `cards.json`.
+  /// Parses one entry of a card file.
   ///
   /// Throws a [FormatException] naming the card and field when the entry does
   /// not satisfy the schema, so bad content fails loudly in tests.
@@ -75,6 +76,7 @@ class ContentCard implements LayeredText {
       arabic: requireText('arabic'),
       translation: requireText('translation'),
       reference: requireText('reference'),
+      credit: json['credit'] as String?,
       transliteration: json['transliteration'] as String?,
       moods: [for (final name in moods) parseName(Mood.values, name, 'moods')],
       routines: {
@@ -101,6 +103,9 @@ class ContentCard implements LayeredText {
   final String translation;
 
   final String reference;
+
+  /// Who must be named wherever the text is taken out of the app.
+  final String? credit;
   final List<Mood> moods;
   final Set<RoutineKind> routines;
   final int repeatCount;
@@ -110,6 +115,11 @@ class ContentCard implements LayeredText {
 
   /// Full URL of a recording hosted somewhere other than the audio CDN.
   final String? audioUrl;
+
+  /// The reference with the credit that travels with it.
+  String get citation => [reference, ?credit].join(' · ');
+
+  bool get isFromQuran => reference.startsWith('Quran ');
 
   /// Whether there is anything to listen to.
   bool get hasRecitation => hasAudio || audioUrl != null;
@@ -130,7 +140,7 @@ class ContentCard implements LayeredText {
     arabic: arabic,
     transliteration: transliteration,
     translation: translation,
-    reference: reference,
+    reference: citation,
   );
 
   @override

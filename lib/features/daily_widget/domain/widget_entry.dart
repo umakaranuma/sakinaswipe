@@ -33,6 +33,6 @@ List<WidgetEntry> widgetEntries(ContentCatalog catalog) => [
       WidgetEntry(
         arabic: card.arabic,
         translation: card.translation,
-        reference: card.reference,
+        reference: card.citation,
       ),
 ];

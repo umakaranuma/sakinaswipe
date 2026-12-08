@@ -89,7 +89,9 @@ Daily duas, adhkar, the Quran and Hisn al-Muslim in a calm, simple reader.
 Sakina Swipe is a calm companion for daily remembrance. Swipe through duas, adhkar and short hadith, read the Quran and keep your routines, with no ads and no sign-up.
 
 Read and listen
-• Duas, adhkar and short hadith with Arabic, transliteration, English and the source
+• Nearly 200 duas, adhkar and short hadith with Arabic, English and the source
+• Duas from the Quran, and topics such as protection, prayer, family and travel
+• A different order every day
 • Recitations on selected cards, which play offline once downloaded
 • The whole Quran: 114 surahs in Arabic with Pickthall's English, by surah or juz
 • Hisn al-Muslim (Fortress of the Muslim): 132 chapters, searchable by topic
@@ -97,6 +99,7 @@ Read and listen
 Your day
 • Morning, evening, before sleep and after prayer routines with a repeat counter
 • Enter your prayer times, get reminders and tick off each prayer
+• A tasbih counter
 • Save the texts you want to return to
 • An optional free account backs up your prayers, streaks and saved texts
 
